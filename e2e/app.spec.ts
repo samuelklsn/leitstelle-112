@@ -51,7 +51,9 @@ test.beforeAll(async () => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await expect(page.getByTestId('start-screen')).toBeVisible();
   // Anforderung: Spielstart unter 5 Sekunden.
-  expect(Date.now() - started).toBeLessThan(5000);
+  const startupMs = Date.now() - started;
+  console.log(`Start bis Startbildschirm: ${startupMs.toString()} ms`);
+  expect(startupMs).toBeLessThan(5000);
 });
 
 test.afterAll(async () => {
@@ -67,8 +69,9 @@ test('Startbildschirm und Tutorial', async () => {
   await page.getByTestId('start-tutorial').click();
   await expect(page.getByTestId('tutorial-coach')).toBeVisible();
   await expect(page.getByTestId('start-screen')).toBeHidden();
-  // Rettungsdienst, Hubschrauber, Einsatzleitung, SEG und 16 Feuerwehrfahrzeuge.
-  await expect(page.getByTestId('vehicle-row')).toHaveCount(37);
+  // Landkreis Fulda (ADR-0021): Rettungsdienst, Hubschrauber, Einsatzleitung und SEG.
+  await expect(page.getByTestId('vehicle-row')).toHaveCount(34);
+  await expect(page.getByTestId('app-header')).toContainText('Fulda');
   await expect(page.getByTestId('weather-chip')).toBeVisible();
 });
 

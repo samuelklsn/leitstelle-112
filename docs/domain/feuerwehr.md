@@ -1,6 +1,13 @@
-# Feuerwehr (seit 0.3.0)
+# Feuerwehr (seit 0.3.0, ab 2.0 ruhend)
 
-Daten: [`content/base/feuerwehr.yaml`](../../content/base/feuerwehr.yaml). Alle Zeiten, Anteile
+> **Seit 2.0 (ADR-0021)** ist Leitstelle 112 ein reiner Rettungsdienst-Simulator. Feuerwehr und
+> Polizei sind nicht disponierbar; sie erscheinen nur als **Funk-Hintergrund**: Der Disponent
+> verständigt sie bei Eingeklemmten, verschlossenen Türen, Tragehilfe oder Gewalt, und die
+> RTW-Besatzung wartet sonst auf sie. Die hier beschriebene Brandlogik bleibt im Kern erhalten und
+> getestet, die Daten liegen als Testinhalt in `packages/sim/test-fixtures/feuerwehr` und lassen
+> sich per Mod wieder einschalten.
+
+Daten: [`packages/sim/test-fixtures/feuerwehr/feuerwehr.yaml`](../../packages/sim/test-fixtures/feuerwehr/feuerwehr.yaml). Alle Zeiten, Anteile
 und der Kräftebedarf sind **Annahmen** für ein glaubwürdiges Spiel. Sie sind keine Vorgaben
 einer realen Feuerwehr-Dienstvorschrift oder Alarm- und Ausrückeordnung (AAO).
 

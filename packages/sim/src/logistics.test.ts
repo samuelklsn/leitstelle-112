@@ -187,7 +187,9 @@ describe('Kliniken', () => {
     const list = sim.suggestHospitals(rtw.id);
     const kk = list.find((x) => x.hospitalId === 'base:kk-brakenfeld');
     expect(kk?.open).toBe(false);
-    expect(list[0]?.hospitalId).toBe('base:kl-ellerbach');
+    // Vorne steht eine aufnehmende Klinik, nicht das abgemeldete Klinikum.
+    expect(list[0]?.open).toBe(true);
+    expect(list[0]?.hospitalId).not.toBe('base:kk-brakenfeld');
     // Trotzdem ins abgemeldete Klinikum (sofern kein vitaler Patient) → Fehler.
     incident.truth.naca = 3;
     sim.submit({

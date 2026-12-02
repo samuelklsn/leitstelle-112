@@ -281,7 +281,7 @@
 
 .vehicleRow {
   display: grid;
-  grid-template-columns: auto 92px 1fr auto auto;
+  grid-template-columns: auto 120px 1fr auto auto;
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
@@ -297,6 +297,8 @@
 }
 
 .vehicleName {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

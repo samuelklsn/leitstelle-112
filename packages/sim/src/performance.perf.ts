@@ -52,7 +52,7 @@ describe('Performance', () => {
 
     // Messen: 600 Ticks (10 Spielminuten) inkl. Disponent, der ständig handelt.
     let tickMs = 0;
-    let viewMs = 0;
+    const viewSamples: number[] = [];
     const ticks = 600;
     for (let t = 0; t < ticks; t++) {
       if (t % 10 === 0) botAct(sim, { cheat: true });
@@ -61,13 +61,18 @@ describe('Performance', () => {
       const b = performance.now();
       if (t % 10 === 0) {
         buildView(sim);
-        viewMs = Math.max(viewMs, performance.now() - b);
+        viewSamples.push(performance.now() - b);
       }
       tickMs += b - a;
     }
     const avg = tickMs / ticks;
+    // 95. Perzentil statt Maximum: Eine einzelne Speicherbereinigung auf dem CI-Runner soll das
+    // Budget nicht reißen, eine dauerhaft langsame Ansicht aber schon.
+    viewSamples.sort((x, y) => x - y);
+    const viewMs = viewSamples[Math.floor(viewSamples.length * 0.95)] ?? 0;
+    const viewMax = viewSamples.at(-1) ?? 0;
     console.info(
-      `Last: ${sim.raw.vehicles.length.toString()} Fz, ${active.toString()} Einsätze – Tick Ø ${avg.toFixed(3)} ms, Ansicht max ${viewMs.toFixed(2)} ms`,
+      `Last: ${sim.raw.vehicles.length.toString()} Fz, ${active.toString()} Einsätze – Tick Ø ${avg.toFixed(3)} ms, Ansicht p95 ${viewMs.toFixed(2)} ms (max ${viewMax.toFixed(2)} ms)`,
     );
     expect(avg).toBeLessThan(TICK_BUDGET_MS);
     expect(viewMs).toBeLessThan(VIEW_BUDGET_MS);

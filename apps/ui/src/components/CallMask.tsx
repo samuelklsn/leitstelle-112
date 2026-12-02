@@ -226,10 +226,15 @@ export function CallMask({ callId }: { callId: string }) {
                 {chosen && <div className={css.ok}>✓ {L.addressLabel(chosen.id)}</div>}
               </div>
 
-              {(call.known || r?.aggressive) && (
+              {(call.known || r?.aggressive || (r?.hints?.length ?? 0) > 0) && (
                 <div className={css.section} data-testid="known-info">
                   <span className={css.label}>{t('known.title')}</span>
                   {r?.aggressive && <div className={css.bad}>⚠ {t('known.aggressive')}</div>}
+                  {(r?.hints ?? []).map((h) => (
+                    <div key={h} className={css.bad}>
+                      ⚠ {t(`support.hint.${h}`)}
+                    </div>
+                  ))}
                   {call.known && call.known.addressCount > 0 && (
                     <div>
                       {t('known.address', { count: call.known.addressCount })}

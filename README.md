@@ -2,7 +2,7 @@
 
 # 🚑 Leitstelle 112
 
-**Realistischer Leitstellensimulator für Rettungsdienst, Feuerwehr und Katastrophenschutz –
+**Realistischer Leitstellensimulator für den Rettungsdienst – im echten Landkreis Fulda,
 offline, für Windows.**
 
 [![CI](https://github.com/samuelklsn/leitstelle-112/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelklsn/leitstelle-112/actions/workflows/ci.yml)
@@ -16,14 +16,15 @@ offline, für Windows.**
 [Architektur](docs/adr/README.md) · [Fachliche Grundlagen](docs/domain/README.md) ·
 [Mitmachen](CONTRIBUTING.md)
 
-![Lagekarte des Landkreises Brakenfeld mit Einsatz und Fahrzeugen](docs/images/einsatzliste.png)
+![Lagekarte des Landkreises Fulda mit Einsatz und Fahrzeugen](docs/images/einsatzliste.png)
 
 </div>
 
 ## Worum geht es?
 
-Du sitzt als Disponentin oder Disponent in der Integrierten Leitstelle Brakenfeld. Das Telefon
-klingelt. Eine Angehörige meldet, ihr Mann sei „total verwirrt“. Du fragst ab, findest die Adresse,
+Du sitzt als Disponentin oder Disponent in der Leitstelle Fulda – auf einer Karte aus echten
+OpenStreetMap-Daten mit 350 Orten, 72.000 Adressen und echten Straßen von der Rhön bis zum
+Vogelsberg. Das Telefon klingelt. Eine Angehörige meldet, ihr Mann sei „total verwirrt“. Du fragst ab, findest die Adresse,
 wählst das Stichwort und alarmierst den nächsten RTW nach **echter Fahrzeit**. Vor Ort meldet die
 Besatzung: **Verdacht auf Schlaganfall**. Jetzt zählt die richtige Zielklinik mit Stroke Unit, und
 auf Leitung 2 klingelt schon der nächste Notruf.
@@ -34,15 +35,17 @@ auf Leitung 2 klingelt schon der nächste Notruf.
   falsche Hausnummer oder vergessen den Ort. Erst die Rückmeldung vor Ort zeigt, was wirklich los ist:
   Notarzt nachfordern, Kräfte abbestellen, Rückruf bei falscher Adresse.
 - **Echte Fahrzeiten:** lokales Routing auf dem Straßennetz, abhängig von Straßentyp, Tageszeit,
-  Berufsverkehr und Sonderrechten. Ein Fluss mit wenigen Brücken sorgt für echte Umwege.
+  Berufsverkehr und Sonderrechten – auf dem echten Straßennetz des Landkreises.
 - **Realistische Abläufe:** FMS-Status 1–8, Sprechwünsche, Alarm- und Ausrückeordnung,
   Ausrückzeiten bei Tag und Nacht, Übergabe im Krankenhaus, Rückfahrt zur Wache.
 - **Nie durchgespielt:** Einsätze entstehen aus Bausteinen (Krankheitsbild × Patient × Ort ×
-  Anrufer × Tageszeit). Rund 15.000 Adressen, 17 Krankheitsbilder und unzählige Kombinationen sorgen
+  Anrufer × Tageszeit). Rund 72.000 Adressen, 50 Krankheitsbilder und unzählige Kombinationen sorgen
   dafür, dass jede Schicht anders verläuft ([ADR-0014](docs/adr/0014-endlosspiel-prozedurale-vielfalt.md)).
-- **Rettungsdienst, Feuerwehr und Großlagen:** RTW, NEF, KTW, ITW, Rettungshubschrauber,
-  Feuerwachen und Freiwillige Feuerwehren, Brände, die sich ausbreiten, und seltene Großlagen mit
-  Sichtung, Leitendem Notarzt und Patientenverteilung.
+- **Reiner Rettungsdienst:** RTW, NEF, KTW, ITW, Rettungshubschrauber, Einsatzleitung und SEG –
+  11 Rettungswachen, 5 Notarztstandorte und 3 Kliniken. Feuerwehr und Polizei sind nur
+  Funk-Hintergrund: Bei Eingeklemmten, verschlossenen Türen, Tragehilfe oder Gewalt verständigst du
+  sie, sonst wartet die Besatzung. Dazu seltene Großlagen mit Sichtung, Leitendem Notarzt und
+  Patientenverteilung.
 - **Eine lebendige Welt:** Wetter nach Jahreszeit, Glätte und Hitze, Feiertage, Sommerzeit,
   Volksfeste, Baustellen, Krankentransporte mit Termin, Kliniken, die sich abmelden, Pausen und
   Desinfektion – und ein Gedächtnis für Vielanrufer und Gefahrenadressen.
@@ -129,7 +132,9 @@ nichts automatisch versendet – das Paket kann einem
 
 ## Stand und Roadmap
 
-**v1.1.0:** Eigene Landkreise aus OpenStreetMap ([Anleitung](docs/regionen.md)). **v1.0.0:** Mods, Szenario- und Wachen-Editor, Trainingsszenarien, Hilfsfrist-Regeln der Länder – die erste stabile Version. **v0.8.0:** Laufbahn, Bedarfsplanung, wiederkehrende Personen. **v0.7.0:** Massenanfall von Verletzten und Großlagen. **v0.6.0:** Mehrere Fenster und Bildschirme, eigene Tastenbelegung, Diagnosepaket. **v0.5.0:** Wetter, Feiertage, Ereignisse, Rettungshubschrauber. **v0.4.0:** Krankentransporte, Klinikabmeldungen, Pausen. **v0.3.0:** Feuerwehr mit Brand- und Hilfeleistungslagen, die sich ausbreiten. **v0.2.0:** strukturierte Notrufabfrage mit Fehl-, Scherz- und Doppelanrufen. **Seit v0.1.0:** Rettungsdienst im fiktiven Landkreis Brakenfeld. Dazu gehören
+**v2.0.0:** Neuausrichtung auf den reinen Rettungsdienst im echten Landkreis Fulda, echtes
+Kartenbild mit Straßen- und Ortsnamen, Feuerwehr und Polizei als Funk-Hintergrund, 34 neue
+Krankheitsbilder ([ADR-0021](docs/adr/0021-neuausrichtung-rettungsdienst.md)). **v1.1.0:** Eigene Landkreise aus OpenStreetMap ([Anleitung](docs/regionen.md)). **v1.0.0:** Mods, Szenario- und Wachen-Editor, Trainingsszenarien, Hilfsfrist-Regeln der Länder – die erste stabile Version. **v0.8.0:** Laufbahn, Bedarfsplanung, wiederkehrende Personen. **v0.7.0:** Massenanfall von Verletzten und Großlagen. **v0.6.0:** Mehrere Fenster und Bildschirme, eigene Tastenbelegung, Diagnosepaket. **v0.5.0:** Wetter, Feiertage, Ereignisse, Rettungshubschrauber. **v0.4.0:** Krankentransporte, Klinikabmeldungen, Pausen. **v0.3.0:** Feuerwehr mit Brand- und Hilfeleistungslagen, die sich ausbreiten. **v0.2.0:** strukturierte Notrufabfrage mit Fehl-, Scherz- und Doppelanrufen. **Seit v0.1.0:** Rettungsdienst im fiktiven Landkreis Brakenfeld. Dazu gehören
 7 Orte, 3 Rettungswachen, 2 Notarztstandorte, 2 Krankenhäuser, 4 Stichworte und
 14 Krankheitsbilder, außerdem Tutorial, Speichern und Laden sowie die Schichtauswertung.
 
@@ -148,6 +153,7 @@ nichts automatisch versendet – das Paket kann einem
 | M11 Langzeitspiel           | Laufbahn, Bedarfsplanung, Tages-Herausforderung, Personen, Eigensicherung   | ✅                                                            |
 | M12 Editoren (v1.0.0)       | Mods, Szenario- und Wachen-Editor, Trainingsszenarien, Hilfsfrist-Regeln    | ✅                                                            |
 | M13 Echte Regionen (v1.1.0) | OSM-Import, Region-Mods, vorgefertigte Welten                               | ✅                                                            |
+| v2.0 Rettungsdienst Fulda   | Echter Landkreis, Kartenbild, Funk-Hintergrund, neue Krankheitsbilder       | ✅                                                            |
 | Danach                      | Rückmeldungen der Community, weitere Bundesländer und Inhalte               | [Issues](https://github.com/samuelklsn/leitstelle-112/issues) |
 
 ## Technik
@@ -181,5 +187,7 @@ Weitere Befehle und Konventionen: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Fremdkomponenten: [docs/LICENSES.md](docs/LICENSES.md)
 
 > **Hinweis:** Leitstelle 112 ist ein Spiel. Es ist kein Schulungswerkzeug mit fachlicher
-> Verbindlichkeit für den realen Leitstellen- oder Rettungsdienstbetrieb. Alle Orte, Personen und
-> Einrichtungen im Landkreis Brakenfeld sind frei erfunden.
+> Verbindlichkeit für den realen Leitstellen- oder Rettungsdienstbetrieb. Patienten, Anrufer und
+> Einsätze sind frei erfunden. Im Landkreis Fulda stammen Karte und Standorte aus OpenStreetMap
+> (© OpenStreetMap-Mitwirkende, ODbL); Fahrzeuge, Dienstzeiten und Bettenzahlen sind Annahmen und
+> kein Abbild des realen Rettungsdienstes. Der Übungslandkreis Brakenfeld ist frei erfunden.

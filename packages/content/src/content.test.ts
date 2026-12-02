@@ -14,7 +14,9 @@ describe('Basisinhalte', () => {
     expect(vehicles.filter((v) => v.type === 'base:ktw')).toHaveLength(6);
     expect(vehicles.some((v) => v.service !== undefined)).toBe(true);
     expect(vehicles.length).toBeGreaterThan(15);
-    expect(c.fireScenarios.length).toBeGreaterThanOrEqual(8);
+    // Reiner Rettungsdienst (ADR-0021): keine Feuerwehr in den Basisinhalten.
+    expect(c.fireScenarios).toHaveLength(0);
+    expect(c.stations.every((s) => s.kind !== 'feuerwache')).toBe(true);
     expect(c.hospitals).toHaveLength(5);
     expect(c.mciScenarios.length).toBeGreaterThanOrEqual(5);
     expect(c.keywords.filter((k) => k.mci).map((k) => k.code)).toContain('MANV 2');

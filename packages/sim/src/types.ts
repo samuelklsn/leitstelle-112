@@ -84,6 +84,19 @@ export interface MciTruth {
   onSiteDue?: SimTime;
 }
 
+/** Feuerwehr oder Polizei – nicht disponierbar, nur zu verständigen (ADR-0021). */
+export type Agency = 'fire' | 'police';
+export type SupportReason = 'door' | 'trapped' | 'carry' | 'violence';
+
+/** Ein Begleitumstand der wahren Lage (ADR-0021). */
+export interface SupportTruth {
+  readonly reason: SupportReason;
+  /** Arbeitszeit der Feuerwehr bzw. Polizei vor Ort (ms). */
+  readonly workMs: number;
+  /** Der Anrufer hat es erwähnt. */
+  readonly known: boolean;
+}
+
 export interface Truth {
   /** Krankheitsbild – leer, wenn es (bei Feuerwehrlagen) keinen Patienten gibt. */
   readonly diagnosisId: string;
@@ -105,6 +118,8 @@ export interface Truth {
   readonly danger?: boolean;
   /** Notruf einer bekannten Person (Vielanrufer, Stammpatient, Gefahrenadresse). */
   readonly personId?: string;
+  /** Begleitumstände, für die Feuerwehr oder Polizei gebraucht werden (ADR-0021). */
+  readonly support?: readonly SupportTruth[];
 }
 
 /** Wiederkehrende Person im Bereich (ADR-0018). */
@@ -164,6 +179,8 @@ export interface CallerReport {
   readonly breathing: 'normal' | 'difficult' | 'none' | 'unclear' | 'nobody';
   /** Der Anrufer erwähnt Aggression oder Waffen (Hinweis auf Eigensicherung). */
   readonly aggressive?: boolean;
+  /** Vom Anrufer erwähnte Begleitumstände (ADR-0021). */
+  readonly hints?: readonly SupportReason[];
 }
 
 /**
@@ -218,7 +235,11 @@ export type ErrorCode =
   | 'breakMissed'
   | 'unsuitableTransport'
   | 'mciOverload'
-  | 'policeNotRequested';
+  | 'policeNotRequested'
+  /** Bekannter Begleitumstand, Feuerwehr bzw. Polizei aber nicht verständigt (ADR-0021). */
+  | 'supportNotNotified'
+  /** Feuerwehr oder Polizei ohne Anlass verständigt. */
+  | 'supportNotNeeded';
 
 export type Outcome = 'gut' | 'beeintraechtigt' | 'verstorben' | 'keinPatient';
 
@@ -268,6 +289,12 @@ export interface IncidentState {
   policeRequested?: boolean;
   /** Bei der Anlage bekannt: Gefahrenadresse laut Historie oder Hinweis des Anrufers. */
   knownDanger?: boolean;
+  /** Wann Feuerwehr bzw. Polizei verständigt wurden (ADR-0021). */
+  notified?: Partial<Record<Agency, SimTime>>;
+  /** Wann sie vor Ort sind (nach der Verständigung gezogen). */
+  agencyArrival?: Partial<Record<Agency, SimTime>>;
+  /** Die Besatzung hat Feuerwehr bzw. Polizei nachgefordert und wartet darauf. */
+  supportRequested?: Partial<Record<Agency, SimTime>>;
   /** Seit wann ein (nachgeforderter) Notarzt auf Alarmierung wartet. */
   doctorNeededSince?: SimTime;
   /** War zu diesem Zeitpunkt ein Notarzt verfügbar? */
@@ -439,7 +466,11 @@ export type ScheduledPayload =
   | { readonly kind: 'incident/callbackDone'; readonly incidentId: string }
   | { readonly kind: 'shift/end' }
   | { readonly kind: 'fire/escalate'; readonly callId: string }
-  | { readonly kind: 'fire/done'; readonly incidentId: string; readonly escalations: number };
+  | { readonly kind: 'fire/done'; readonly incidentId: string; readonly escalations: number }
+  /** Feuerwehr bzw. Polizei sind vor Ort fertig – die Besatzung kann weiterarbeiten. */
+  | { readonly kind: 'support/ready'; readonly incidentId: string }
+  /** Besatzung wartet zu lange auf die Verständigung und fordert selbst an. */
+  | { readonly kind: 'support/self'; readonly incidentId: string; readonly agency: Agency };
 
 /** Vollständiger, serialisierbarer Zustand. Enthält nur JSON-kompatible Werte. */
 export interface SimState {
@@ -491,6 +522,8 @@ export type SimCommand =
   | { readonly type: 'mci/staging'; readonly incidentId: string; readonly on: boolean }
   /** Polizei zur Eigensicherung verständigen (ADR-0018). */
   | { readonly type: 'incident/police'; readonly incidentId: string }
+  /** Feuerwehr oder Polizei über die Nachbarleitstelle verständigen (ADR-0021). */
+  | { readonly type: 'incident/notify'; readonly incidentId: string; readonly agency: Agency }
   /** Bedarfsplanung: zusätzliches Fahrzeug an einer Wache beantragen. */
   | {
       readonly type: 'planning/request';
@@ -559,6 +592,8 @@ export type SimEvent =
       readonly status: FmsStatus;
       readonly message: RadioMessage;
       readonly incidentId: string | null;
+      /** Zusatz zur Meldung, z. B. der Begleitumstand bei einer Nachforderung (ADR-0021). */
+      readonly detail?: string;
     }
   | {
       readonly type: 'command/rejected';
@@ -636,7 +671,15 @@ export type RadioMessage =
   | 'greenTreated'
   | 'stagingReady'
   | 'waitingForPolice'
-  | 'policeOnScene';
+  | 'policeOnScene'
+  /** Besatzung fordert Feuerwehr bzw. Polizei nach (Detail: Begleitumstand). */
+  | 'supportRequest'
+  /** Besatzung wartet auf die verständigte Feuerwehr bzw. Polizei. */
+  | 'supportWaiting'
+  /** Feuerwehr bzw. Polizei sind fertig (Tür offen, Person befreit, Lage sicher …). */
+  | 'supportDone'
+  /** Besatzung hat Feuerwehr bzw. Polizei selbst über die Nachbarleitstelle angefordert. */
+  | 'supportSelf';
 
 export interface LoggedCommand {
   /** Tick, nach dem der Befehl angewendet wurde (Spielzeit dieses Ticks). */

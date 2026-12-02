@@ -3,8 +3,8 @@
  * Nur für Tests – wird nicht aus index.ts exportiert.
  */
 import { join } from 'node:path';
-import { loadContentFromDirs } from '@ls112/content/node';
-import type { ContentBundle } from '@ls112/content';
+import { loadContentFromDirs, readContentFiles } from '@ls112/content/node';
+import { loadContentLayers, type ContentBundle } from '@ls112/content';
 import { Simulation, defaultConfig } from './simulation';
 import { simTimeFrom } from './time';
 import type { SimConfig } from './types';
@@ -32,6 +32,36 @@ export function newSim(overrides: Partial<SimConfig> = {}): Simulation {
   return Simulation.create(
     defaultConfig({ seed: 1, startTime: SHIFT_START, ...overrides }),
     testContent(),
+  );
+}
+
+let fireCached: ContentBundle | undefined;
+/**
+ * Basisinhalte plus Feuerwehr-Vorlage: Das Basisspiel ist reiner Rettungsdienst (ADR-0021), die
+ * ruhenden Feuerwehr-Systeme werden mit diesen Inhalten geprüft.
+ */
+export function fireContent(): ContentBundle {
+  fireCached ??= (() => {
+    const root = join(import.meta.dirname, '..', '..', '..');
+    const bundle = loadContentLayers([
+      { id: 'base', files: readContentFiles(join(root, 'content', 'base')) },
+      {
+        id: 'feuerwehr',
+        files: readContentFiles(join(root, 'packages', 'sim', 'test-fixtures', 'feuerwehr')),
+      },
+    ]);
+    return {
+      ...bundle,
+      settings: { ...bundle.settings, transports: { ...bundle.settings.transports, preBooked: 0 } },
+    };
+  })();
+  return fireCached;
+}
+
+export function newFireSim(overrides: Partial<SimConfig> = {}): Simulation {
+  return Simulation.create(
+    defaultConfig({ seed: 1, startTime: SHIFT_START, ...overrides }),
+    fireContent(),
   );
 }
 

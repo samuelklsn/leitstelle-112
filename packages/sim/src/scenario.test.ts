@@ -24,7 +24,7 @@ describe('Trainingsszenarien (ADR-0019)', () => {
     expect(first?.truth.diagnosisId).toBe('base:fall');
     expect(sim.world.addresses[first?.truth.addressId ?? 0]?.townId).toBe('base:brakenfeld');
     sim.run(5 * 60);
-    expect(sim.raw.calls.some((c) => c.truth.fire?.scenarioId === 'base:th-trapped')).toBe(true);
+    expect(sim.raw.calls.some((c) => c.truth.diagnosisId === 'base:traffic-injury')).toBe(true);
     expect(buildView(sim).scenario?.id).toBe('base:szenario-glatteis');
   });
 

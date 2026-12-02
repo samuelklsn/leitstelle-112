@@ -1,6 +1,6 @@
 {
   "name": "@ls112/region-builder",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Erzeugt Regionspakete für Leitstelle 112 aus OpenStreetMap-Daten (ADR-0020)",
   "license": "GPL-3.0-or-later",
@@ -10,12 +10,13 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --outfile=dist/cli.mjs --log-level=warning",
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --outfile=dist/cli.mjs --log-level=warning \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
     "region": "pnpm run build && node dist/cli.mjs"
   },
   "dependencies": {
     "@ls112/content": "workspace:*",
-    "@ls112/routing": "workspace:*"
+    "@ls112/routing": "workspace:*",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@ls112/sim": "workspace:*"

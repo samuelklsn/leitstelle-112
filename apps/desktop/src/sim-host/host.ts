@@ -13,6 +13,7 @@ import {
   parseClientMessage,
   type GameMode,
   type ModStatusView,
+  type RegionOption,
   type StartPreset,
   type HostMessage,
   type HostState,
@@ -48,8 +49,17 @@ export interface HostOptions {
   readonly callRateFactor?: number;
   /** Status der Mods beim Start (ADR-0019). */
   readonly mods?: readonly ModStatusView[];
-  /** Inhalte samt Mods neu laden (nach dem Speichern im Editor). */
-  readonly reloadContent?: () => { content: ContentBundle; mods: readonly ModStatusView[] };
+  /**
+   * Inhalte samt Mods neu laden (nach dem Speichern im Editor) – mit Regions-ID auch die Inhalte
+   * einer anderen mitgelieferten Region (ADR-0021).
+   */
+  readonly reloadContent?: (region?: string) => {
+    content: ContentBundle;
+    mods: readonly ModStatusView[];
+  };
+  /** Mitgelieferte Regionen und die beim Start geladene. */
+  readonly regions?: readonly RegionOption[];
+  readonly region?: string;
   /** Startzeit eines Trainingsszenarios: Stunde und optional Monat (ADR-0019). */
   readonly scenarioStart?: (hour: number, month?: number) => number;
 }
@@ -80,10 +90,13 @@ export class SimHost {
   /** Aktuelle Inhalte; nach einem Neuladen gelten sie für neue Spiele. */
   private content: ContentBundle;
   private mods: readonly ModStatusView[];
+  /** Region der geladenen Inhalte (ADR-0021). */
+  region: string;
 
   constructor(private readonly options: HostOptions) {
     this.content = options.content;
     this.mods = options.mods ?? [];
+    this.region = options.region ?? 'base';
     this.sim = this.createSim('free');
     this.world = buildWorldInfo(this.sim);
     this.lastAutosaveAt = this.sim.time;
@@ -111,29 +124,45 @@ export class SimHost {
       type: 'catalog',
       scenarios: this.content.scenarios,
       hilfsfristPresets: this.content.hilfsfristPresets,
+      regions: this.options.regions ?? [],
+      region: this.region,
     };
   }
 
-  /** Inhalte samt Mods neu laden; das laufende Spiel bleibt unverändert. */
-  reloadContent(): void {
-    if (!this.options.reloadContent) return;
+  /**
+   * Inhalte samt Mods neu laden, auf Wunsch für eine andere Region; das laufende Spiel bleibt
+   * unverändert. Liefert false, wenn das Laden scheiterte (dann gelten die alten Inhalte).
+   */
+  reloadContent(region = this.region): boolean {
+    if (!this.options.reloadContent) return region === this.region;
     try {
-      const next = this.options.reloadContent();
+      const next = this.options.reloadContent(region);
       this.content = next.content;
       this.mods = next.mods;
+      this.region = region;
       this.broadcast({ type: 'mods', mods: this.mods });
       this.broadcast(this.catalog());
-      this.options.log.info({ mods: this.mods.length }, 'Inhalte neu geladen');
+      this.options.log.info({ mods: this.mods.length, region }, 'Inhalte neu geladen');
+      return true;
     } catch (error) {
-      this.options.log.error({ err: error }, 'Inhalte konnten nicht neu geladen werden');
+      this.options.log.error({ err: error, region }, 'Inhalte konnten nicht neu geladen werden');
+      return false;
     }
+  }
+
+  /** Wechselt bei Bedarf die Region; unbekannte Regionen werden ignoriert. */
+  private useRegion(region: string | undefined): void {
+    if (region === undefined || region === this.region) return;
+    if (!(this.options.regions ?? []).some((r) => r.id === region)) return;
+    this.reloadContent(region);
   }
 
   newGame(
     mode: GameMode,
     start?: StartPreset,
-    extra: { scenario?: string; hilfsfrist?: string } = {},
+    extra: { scenario?: string; hilfsfrist?: string; region?: string } = {},
   ): void {
+    this.useRegion(extra.region);
     this.sim = this.createSim(mode, start, extra);
     this.challenge =
       mode === 'free' && start === 'daily' ? this.options.dailySeed?.().date : undefined;
@@ -151,6 +180,9 @@ export class SimHost {
   loadGame(id: number): boolean {
     const stored = this.options.store?.read(id);
     if (!stored) return false;
+    // Spielstände merken sich den Namen der Region: passende Inhalte vorher laden.
+    const region = (this.options.regions ?? []).find((r) => r.name === stored.info.region);
+    if (region) this.useRegion(region.id);
     try {
       this.sim = Simulation.restore(stored.snapshot, this.content);
     } catch (error) {
@@ -338,6 +370,7 @@ export class SimHost {
         this.newGame(msg.mode, msg.start, {
           ...(msg.scenario !== undefined ? { scenario: msg.scenario } : {}),
           ...(msg.hilfsfrist !== undefined ? { hilfsfrist: msg.hilfsfrist } : {}),
+          ...(msg.region !== undefined ? { region: msg.region } : {}),
         });
         return;
       case 'save/write':

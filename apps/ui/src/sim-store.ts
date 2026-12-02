@@ -14,6 +14,7 @@ import {
   type SimEvent,
   type Speed,
   type ModStatusView,
+  type RegionOption,
   type StartPreset,
   type WorldInfo,
 } from '@ls112/protocol';
@@ -80,7 +81,7 @@ interface SimStore {
   newGame: (
     mode: GameMode,
     start?: StartPreset,
-    extra?: { scenario?: string; hilfsfrist?: string },
+    extra?: { scenario?: string; hilfsfrist?: string; region?: string },
   ) => void;
   /** Geladene und übersprungene Mods (ADR-0019). */
   mods: readonly ModStatusView[];
@@ -88,6 +89,8 @@ interface SimStore {
   catalog: {
     scenarios: WorldInfo['scenarios'];
     hilfsfristPresets: WorldInfo['hilfsfristPresets'];
+    regions: readonly RegionOption[];
+    region: string;
   } | null;
   /** Kartenauswahl für Editoren: nächster Klick auf die Karte liefert Koordinaten. */
   mapPick: ((x: number, y: number) => void) | null;
@@ -149,7 +152,9 @@ export const useSim = create<SimStore>((set, get) => ({
   },
   newGame: (mode, start, extra = {}) => {
     get().send({ type: 'game/new', mode, ...(start ? { start } : {}), ...extra });
-    set({ events: [], dialog: null, selectedIncidentId: null });
+    // Den alten Zustand sofort verwerfen: Bis der neue eintrifft, sollen keine Notrufe oder
+    // Einsätze des vorigen Spiels mehr anklickbar sein.
+    set({ events: [], dialog: null, selectedIncidentId: null, host: undefined });
   },
   openDialog: (dialog) => {
     // Nebenfenster haben keine Dialoge – das Hauptfenster übernimmt und kommt nach vorn.
@@ -197,20 +202,39 @@ export const useSim = create<SimStore>((set, get) => ({
   },
 }));
 
+/** Inhaltlich gleiche Welt? Die Karte wird über Region, Ausdehnung und Umfang verglichen. */
+export function sameWorld(a: WorldInfo, b: WorldInfo): boolean {
+  if (a.regionName !== b.regionName || a.addresses.length !== b.addresses.length) return false;
+  const mapKey = (w: WorldInfo) =>
+    JSON.stringify([w.map.bounds, w.map.roads.features.length, w.map.areas.features.length]);
+  if (mapKey(a) !== mapKey(b)) return false;
+  const rest = (w: WorldInfo) => JSON.stringify({ ...w, map: null, addresses: null });
+  return rest(a) === rest(b);
+}
+
 function handleHostMessage(message: HostMessage): void {
   switch (message.type) {
     case 'welcome':
       useSim.setState({ status: 'connected' });
       return;
-    case 'world':
-      useSim.setState({ world: message.world });
+    case 'world': {
+      // Gleiche Welt (neues Spiel in derselben Region): altes Objekt behalten, damit die Karte
+      // nicht neu aufgebaut wird – in einer echten Region dauert das mehrere Sekunden.
+      const prev = useSim.getState().world;
+      useSim.setState({ world: prev && sameWorld(prev, message.world) ? prev : message.world });
       return;
+    }
     case 'mods':
       useSim.setState({ mods: message.mods });
       return;
     case 'catalog':
       useSim.setState({
-        catalog: { scenarios: message.scenarios, hilfsfristPresets: message.hilfsfristPresets },
+        catalog: {
+          scenarios: message.scenarios,
+          hilfsfristPresets: message.hilfsfristPresets,
+          regions: message.regions,
+          region: message.region,
+        },
       });
       return;
     case 'state': {

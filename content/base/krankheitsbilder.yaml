@@ -1,0 +1,425 @@
+# Erweiterter Katalog der Krankheitsbilder für den Rettungsdienst (ADR-0021).
+# Häufigkeiten, NACA-Bereiche, Notarzt- und Transportwahrscheinlichkeiten sind Annahmen für ein
+# glaubwürdiges Spiel, angelehnt an die typische Verteilung von Notfalleinsätzen im ländlichen
+# Raum (internistische Notfälle und Stürze überwiegen, Traumata sind seltener). Herleitung und
+# Grenzen: docs/domain/einsaetze.md. `support` beschreibt Begleitumstände, für die Feuerwehr oder
+# Polizei verständigt werden müssen – `known` ist die Wahrscheinlichkeit, dass der Anrufer sie
+# erwähnt.
+diagnoses:
+  # --------------------------------------------------------------------- Herz und Kreislauf
+  - id: base:syncope
+    name: Synkope / Kollaps
+    weight: 8
+    ageRange: [16, 95]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.1
+    transport: 0.7
+    department: innere
+    onSceneMinutes: [15, 25]
+    reports: [{key: collapse, weight: 7}, {key: unconscious, weight: 2}, {key: dizzy, weight: 2}]
+  - id: base:hypertensive-crisis
+    name: Hypertensive Entgleisung
+    weight: 4
+    ageRange: [45, 95]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.1
+    transport: 0.75
+    department: innere
+    onSceneMinutes: [15, 22]
+    reports: [{key: high_blood_pressure, weight: 6}, {key: headache, weight: 2}]
+  - id: base:arrhythmia
+    name: Herzrhythmusstörung
+    weight: 5
+    ageRange: [30, 95]
+    naca: [3, 4]
+    keyword: base:rd1
+    doctorNeeded: 0.4
+    transport: 0.9
+    department: innere
+    onSceneMinutes: [15, 25]
+    reports: [{key: palpitations, weight: 7}, {key: dizzy, weight: 2}, {key: chest_pain, weight: 1}]
+  - id: base:pulmonary-embolism
+    name: Lungenembolie
+    weight: 1
+    ageRange: [30, 90]
+    naca: [4, 5]
+    keyword: base:rd2
+    doctorNeeded: 0.8
+    transport: 1
+    department: intensiv
+    onSceneMinutes: [15, 25]
+    reports: [{key: breathing, weight: 5}, {key: chest_pain, weight: 3}, {key: collapse, weight: 1}]
+  - id: base:aortic-dissection
+    name: Aortendissektion
+    weight: 0.3
+    ageRange: [50, 90]
+    naca: [5, 6]
+    keyword: base:rd2
+    doctorNeeded: 1
+    transport: 1
+    department: herzkatheter
+    onSceneMinutes: [15, 20]
+    reports: [{key: tearing_pain, weight: 4}, {key: chest_pain, weight: 3}]
+  - id: base:dead-person
+    name: Leblose Person mit sicheren Todeszeichen
+    weight: 1.2
+    ageRange: [55, 99]
+    naca: [7, 7]
+    keyword: base:rd2
+    doctorNeeded: 1
+    transport: 0
+    onSceneMinutes: [20, 40]
+    reports: [{key: found_dead, weight: 5}, {key: not_responding, weight: 2}]
+    support:
+      - {reason: door, chance: 0.45, known: 0.8}
+
+  # ------------------------------------------------------------------ Innere und Neurologie
+  - id: base:sepsis
+    name: Sepsis / hohes Fieber
+    weight: 3
+    ageRange: [55, 98]
+    naca: [3, 4]
+    keyword: base:rd1
+    doctorNeeded: 0.3
+    transport: 1
+    department: innere
+    infectious: 0.35
+    onSceneMinutes: [15, 25]
+    reports: [{key: fever_confused, weight: 6}, {key: confused, weight: 2}, {key: unwell, weight: 2}]
+  - id: base:gi-bleeding
+    name: Gastrointestinale Blutung
+    weight: 2
+    ageRange: [40, 95]
+    naca: [3, 5]
+    keyword: base:rd2
+    doctorNeeded: 0.5
+    transport: 1
+    department: innere
+    onSceneMinutes: [15, 25]
+    reports: [{key: vomit_blood, weight: 6}, {key: collapse, weight: 2}]
+  - id: base:hyperglycemia
+    name: Hyperglykämie / Ketoazidose
+    weight: 1.5
+    ageRange: [12, 85]
+    naca: [3, 4]
+    keyword: base:rd1
+    doctorNeeded: 0.2
+    transport: 1
+    department: innere
+    onSceneMinutes: [15, 25]
+    reports: [{key: diabetic_high, weight: 4}, {key: confused, weight: 2}, {key: unwell, weight: 2}]
+  - id: base:headache
+    name: Akuter Kopfschmerz (Verdacht auf Blutung)
+    weight: 2
+    ageRange: [25, 85]
+    naca: [3, 5]
+    keyword: base:rd1
+    doctorNeeded: 0.35
+    transport: 1
+    department: neurologie
+    onSceneMinutes: [12, 20]
+    reports: [{key: headache, weight: 7}, {key: vomiting, weight: 1}]
+  - id: base:dizziness
+    name: Schwindel
+    weight: 4
+    ageRange: [40, 95]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.05
+    transport: 0.65
+    department: innere
+    onSceneMinutes: [12, 20]
+    reports: [{key: dizzy, weight: 7}, {key: unwell, weight: 3}]
+  - id: base:gastroenteritis
+    name: Magen-Darm-Infekt mit Exsikkose
+    weight: 3
+    ageRange: [2, 95]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.03
+    transport: 0.6
+    department: innere
+    infectious: 0.6
+    onSceneMinutes: [12, 20]
+    reports: [{key: vomiting, weight: 7}, {key: unwell, weight: 3}]
+  - id: base:palliative
+    name: Palliativpatient mit Atemnot
+    weight: 1.2
+    ageRange: [50, 98]
+    naca: [3, 5]
+    keyword: base:rd1
+    doctorNeeded: 0.5
+    transport: 0.4
+    department: innere
+    onSceneMinutes: [20, 35]
+    reports: [{key: palliative, weight: 5}, {key: breathing, weight: 3}]
+  - id: base:back-pain
+    name: Akuter Rückenschmerz
+    weight: 3
+    ageRange: [30, 90]
+    naca: [2, 2]
+    keyword: base:rd1
+    doctorNeeded: 0.05
+    transport: 0.6
+    department: chirurgie
+    onSceneMinutes: [15, 25]
+    reports: [{key: back_pain, weight: 6}]
+    support:
+      - {reason: carry, chance: 0.2, known: 0.5}
+  - id: base:nosebleed
+    name: Starkes Nasenbluten unter Blutverdünnern
+    weight: 1.5
+    ageRange: [55, 95]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.03
+    transport: 0.8
+    department: chirurgie
+    onSceneMinutes: [10, 18]
+    reports: [{key: nosebleed, weight: 5}]
+  - id: base:hypothermia
+    name: Unterkühlung
+    weight: 0.4
+    ageRange: [20, 95]
+    naca: [3, 4]
+    keyword: base:rd1
+    doctorNeeded: 0.25
+    transport: 1
+    department: innere
+    outdoor: true
+    onSceneMinutes: [15, 25]
+    reports: [{key: cold_person, weight: 5}, {key: helpless_person, weight: 2}]
+
+  # ------------------------------------------------------------------ Psyche und Vergiftung
+  - id: base:suicide-attempt
+    name: Suizidversuch mit Tabletten
+    weight: 1
+    ageRange: [16, 85]
+    naca: [3, 5]
+    keyword: base:rd2
+    doctorNeeded: 0.55
+    transport: 1
+    department: intensiv
+    onSceneMinutes: [15, 25]
+    reports: [{key: overdose_pills, weight: 5}, {key: unconscious, weight: 2}]
+    support:
+      - {reason: door, chance: 0.3, known: 0.6}
+      - {reason: violence, chance: 0.08, known: 0.5}
+  - id: base:drug-overdose
+    name: Drogennotfall
+    weight: 1
+    ageRange: [16, 55]
+    naca: [3, 5]
+    keyword: base:rd2
+    doctorNeeded: 0.5
+    transport: 0.9
+    department: intensiv
+    outdoor: true
+    onSceneMinutes: [12, 22]
+    reports: [{key: drugs, weight: 5}, {key: unconscious, weight: 3}, {key: helpless_person, weight: 1}]
+    support:
+      - {reason: violence, chance: 0.15, known: 0.4}
+
+  # ----------------------------------------------------------------------------- Verletzung
+  - id: base:head-injury
+    name: Kopfplatzwunde nach Sturz
+    weight: 6
+    ageRange: [60, 99]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.05
+    transport: 0.85
+    department: unfallchirurgie
+    onSceneMinutes: [12, 22]
+    reports: [{key: head_bleeding, weight: 6}, {key: fall, weight: 3}]
+    support:
+      - {reason: door, chance: 0.06, known: 0.6}
+  - id: base:fall-height
+    name: Sturz aus großer Höhe
+    weight: 1.2
+    ageRange: [20, 80]
+    naca: [3, 5]
+    tracer: trauma
+    keyword: base:rd2
+    doctorNeeded: 0.6
+    transport: 1
+    department: unfallchirurgie
+    onSceneMinutes: [18, 30]
+    reports: [{key: fall_height, weight: 5}]
+    support:
+      - {reason: carry, chance: 0.15, known: 0.2}
+  - id: base:work-accident
+    name: Arbeitsunfall mit Schnitt- oder Quetschverletzung
+    weight: 2
+    ageRange: [16, 67]
+    naca: [2, 4]
+    tracer: trauma
+    keyword: base:rd1
+    doctorNeeded: 0.2
+    transport: 0.95
+    department: unfallchirurgie
+    onSceneMinutes: [15, 25]
+    reports: [{key: work_accident, weight: 5}]
+    support:
+      - {reason: trapped, chance: 0.12, known: 0.8}
+  - id: base:bike-accident
+    name: Fahrradunfall
+    weight: 2.5
+    ageRange: [8, 85]
+    naca: [2, 4]
+    tracer: trauma
+    keyword: base:rd1
+    doctorNeeded: 0.15
+    transport: 0.85
+    department: unfallchirurgie
+    outdoor: true
+    onSceneMinutes: [15, 25]
+    reports: [{key: bike_accident, weight: 5}]
+  - id: base:motorbike-accident
+    name: Motorradunfall
+    weight: 1
+    ageRange: [17, 70]
+    naca: [3, 6]
+    tracer: trauma
+    keyword: base:rd2-vu
+    doctorNeeded: 0.6
+    transport: 1
+    department: unfallchirurgie
+    outdoor: true
+    onSceneMinutes: [18, 30]
+    reports: [{key: motorbike_accident, weight: 5}]
+  - id: base:assault
+    name: Körperverletzung nach Schlägerei
+    weight: 2
+    ageRange: [16, 60]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.08
+    transport: 0.7
+    department: unfallchirurgie
+    outdoor: true
+    onSceneMinutes: [12, 20]
+    reports: [{key: assault, weight: 5}]
+    support:
+      - {reason: violence, chance: 0.55, known: 0.85}
+  - id: base:stab-wound
+    name: Stichverletzung
+    weight: 0.4
+    ageRange: [16, 60]
+    naca: [3, 6]
+    tracer: trauma
+    keyword: base:rd2
+    doctorNeeded: 0.8
+    transport: 1
+    department: unfallchirurgie
+    onSceneMinutes: [12, 20]
+    reports: [{key: stab_wound, weight: 5}]
+    support:
+      - {reason: violence, chance: 0.8, known: 0.9}
+  - id: base:burn
+    name: Verbrennung oder Verbrühung
+    weight: 1
+    ageRange: [1, 90]
+    naca: [2, 5]
+    keyword: base:rd1
+    doctorNeeded: 0.3
+    transport: 0.9
+    department: chirurgie
+    onSceneMinutes: [15, 25]
+    reports: [{key: burn, weight: 5}]
+  - id: base:electrical
+    name: Stromunfall
+    weight: 0.2
+    ageRange: [16, 70]
+    naca: [3, 6]
+    keyword: base:rd2
+    doctorNeeded: 0.7
+    transport: 1
+    department: intensiv
+    onSceneMinutes: [15, 25]
+    reports: [{key: electric, weight: 5}]
+  - id: base:drowning
+    name: Badeunfall / Beinahe-Ertrinken
+    weight: 0.15
+    ageRange: [3, 80]
+    naca: [4, 6]
+    keyword: base:rd2
+    doctorNeeded: 0.9
+    transport: 1
+    department: intensiv
+    outdoor: true
+    onSceneMinutes: [15, 25]
+    reports: [{key: drowning, weight: 5}]
+  - id: base:dog-bite
+    name: Hundebiss
+    weight: 0.6
+    ageRange: [3, 85]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.03
+    transport: 0.8
+    department: chirurgie
+    outdoor: true
+    onSceneMinutes: [10, 18]
+    reports: [{key: dog_bite, weight: 5}]
+  - id: base:sports-injury
+    name: Sportverletzung
+    weight: 1.2
+    ageRange: [10, 60]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.02
+    transport: 0.85
+    department: unfallchirurgie
+    outdoor: true
+    onSceneMinutes: [12, 20]
+    reports: [{key: sports_injury, weight: 5}]
+
+  # ------------------------------------------------------------------- Kinder und Geburt
+  - id: base:child-breathing
+    name: Atemnot beim Kind (Pseudokrupp)
+    weight: 1.2
+    ageRange: [1, 6]
+    naca: [3, 4]
+    keyword: base:rd2-kind
+    doctorNeeded: 0.45
+    transport: 0.9
+    department: paediatrie
+    infectious: 0.3
+    onSceneMinutes: [12, 20]
+    reports: [{key: child_breathing, weight: 5}]
+  - id: base:child-injury
+    name: Kind gestürzt mit Verletzung
+    weight: 1.2
+    ageRange: [1, 14]
+    naca: [2, 3]
+    keyword: base:rd1
+    doctorNeeded: 0.08
+    transport: 0.85
+    department: paediatrie
+    onSceneMinutes: [12, 20]
+    reports: [{key: child_fall, weight: 5}]
+  - id: base:labor
+    name: Einsetzende Geburt
+    weight: 1
+    ageRange: [18, 42]
+    naca: [2, 2]
+    keyword: base:rd1
+    doctorNeeded: 0.05
+    transport: 1
+    department: gynaekologie
+    onSceneMinutes: [10, 18]
+    reports: [{key: labor, weight: 5}]
+  - id: base:birth-imminent
+    name: Geburt steht unmittelbar bevor
+    weight: 0.3
+    ageRange: [18, 42]
+    naca: [3, 4]
+    keyword: base:rd2
+    doctorNeeded: 0.7
+    transport: 1
+    department: gynaekologie
+    onSceneMinutes: [20, 35]
+    reports: [{key: birth_now, weight: 5}]

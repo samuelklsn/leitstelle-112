@@ -10,6 +10,7 @@ import type { Simulation } from './simulation';
 import { toCalendar, type CalendarTime, type SimTime } from './time';
 import {
   QUESTIONS,
+  type Agency,
   type CallSource,
   type CallerKind,
   type CallerReport,
@@ -21,10 +22,13 @@ import {
   type Question,
   type ServiceReason,
   type ShiftStats,
+  type SupportReason,
   type VehicleState,
   type VehicleTask,
 } from './types';
 import { worldToMap, type WorldMap } from './world/geojson';
+
+const AGENCIES: readonly Agency[] = ['fire', 'police'];
 
 /**
  * Was der Disponent vom Anrufer weiß. Felder erscheinen erst, wenn die passende Frage beantwortet
@@ -52,6 +56,8 @@ export interface ReportView {
   readonly callback?: string;
   /** Der Anrufer erwähnt Aggression oder Waffen (nach „Was ist passiert?“). */
   readonly aggressive?: boolean;
+  /** Erwähnte Begleitumstände: eingeklemmt, Tür zu, Tragehilfe, Gewalt (ADR-0021). */
+  readonly hints?: readonly SupportReason[];
 }
 
 /** Was die Leitstelle über eine Adresse bzw. Rufnummer weiß (ADR-0018). */
@@ -144,6 +150,10 @@ export interface IncidentView {
   /** Gefahrenadresse bekannt bzw. vom Anrufer erwähnt; Polizei verständigt? */
   readonly knownDanger: boolean;
   readonly policeRequested: boolean;
+  /** Feuerwehr bzw. Polizei verständigt (ADR-0021). */
+  readonly notified: readonly Agency[];
+  /** Die Besatzung hat Feuerwehr bzw. Polizei nachgefordert, verständigt ist noch niemand. */
+  readonly supportRequested: readonly Agency[];
   /** Einsätze an dieser Adresse in diesem Spiel (vor diesem). */
   readonly history?: { readonly count: number; readonly flags: readonly string[] };
   readonly finding?: FindingView;
@@ -311,6 +321,10 @@ export function buildView(sim: Simulation): GameView {
       locating: i.locating,
       knownDanger: i.knownDanger === true,
       policeRequested: i.policeRequested === true,
+      notified: AGENCIES.filter((a) => i.notified?.[a] !== undefined),
+      supportRequested: AGENCIES.filter(
+        (a) => i.supportRequested?.[a] !== undefined && i.notified?.[a] === undefined,
+      ),
       ...(s.addressHistory[i.addressId.toString()]
         ? {
             history: {
@@ -435,6 +449,7 @@ function reportView(
     ...(has('breathing') && !silent ? { breathing: r.breathing } : {}),
     ...(has('callback') ? { callback: r.callback } : {}),
     ...(has('what') && r.aggressive ? { aggressive: true } : {}),
+    ...(has('what') && r.hints && r.hints.length > 0 ? { hints: [...r.hints] } : {}),
   };
 }
 

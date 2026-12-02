@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Simulation } from './simulation';
 import { createCall } from './systems/calls';
-import { newSim } from './test-support';
+import { newFireSim as newSim } from './test-support';
 import type { CallState, SimEvent } from './types';
 
 function ctxOf(sim: Simulation) {

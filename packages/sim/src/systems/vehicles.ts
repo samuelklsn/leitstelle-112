@@ -74,7 +74,7 @@ export function isAvailable(v: VehicleState): boolean {
   return v.incidentId === null && (v.status === 1 || v.status === 2);
 }
 
-export function radio(ctx: Ctx, v: VehicleState, message: RadioMessage): void {
+export function radio(ctx: Ctx, v: VehicleState, message: RadioMessage, detail?: string): void {
   ctx.emit({
     type: 'radio',
     at: ctx.state.time,
@@ -82,6 +82,7 @@ export function radio(ctx: Ctx, v: VehicleState, message: RadioMessage): void {
     status: v.status,
     message,
     incidentId: v.incidentId,
+    ...(detail !== undefined ? { detail } : {}),
   });
 }
 

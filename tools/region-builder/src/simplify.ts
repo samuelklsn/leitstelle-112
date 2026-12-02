@@ -4,7 +4,7 @@
  * {@link MAX_SPAN_M} lang, damit Adressen weiterhin nahe Anfahrtsknoten haben (ADR-0020).
  */
 
-export type Vec = [number, number];
+export type Vec = readonly [number, number];
 /** Straßenstück [von, nach, Straßenklasse, Straße, Einbahn 0/1]. */
 export type Seg = readonly [number, number, number, number, number];
 

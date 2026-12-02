@@ -33,6 +33,8 @@ export type {
   ErrorCode,
   Outcome,
   RadioMessage,
+  Agency,
+  SupportReason,
   Question,
   CallSource,
 } from '@ls112/sim';
@@ -88,9 +90,18 @@ export type ClientMessage =
       readonly scenario?: string;
       /** Hilfsfrist-Regel eines Landes (#32). */
       readonly hilfsfrist?: string;
+      /** Mitgelieferte Region (ADR-0021); ohne Angabe die zuletzt geladene. */
+      readonly region?: string;
     }
   | { readonly type: 'save/write'; readonly name: string }
   | { readonly type: 'save/load'; readonly id: number };
+
+/** Wählbare Region im Startbildschirm (ADR-0021). */
+export interface RegionOption {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+}
 
 /** Zustand, den jedes Fenster für die Anzeige braucht. */
 export interface ModStatusView {
@@ -125,6 +136,9 @@ export type HostMessage =
       readonly type: 'catalog';
       readonly scenarios: WorldInfo['scenarios'];
       readonly hilfsfristPresets: WorldInfo['hilfsfristPresets'];
+      readonly regions: readonly RegionOption[];
+      /** Region, deren Inhalte gerade geladen sind. */
+      readonly region: string;
     }
   | { readonly type: 'state'; readonly state: HostState }
   | { readonly type: 'events'; readonly events: readonly SimEvent[] }
@@ -183,12 +197,14 @@ export function parseClientMessage(data: unknown): ClientMessage | undefined {
         typeof data.scenario === 'string' && isId(data.scenario) ? data.scenario : undefined;
       const hilfsfrist =
         typeof data.hilfsfrist === 'string' && isId(data.hilfsfrist) ? data.hilfsfrist : undefined;
+      const region = typeof data.region === 'string' && isId(data.region) ? data.region : undefined;
       return {
         type: 'game/new',
         mode: data.mode,
         ...(start ? { start } : {}),
         ...(scenario !== undefined ? { scenario } : {}),
         ...(hilfsfrist !== undefined ? { hilfsfrist } : {}),
+        ...(region !== undefined ? { region } : {}),
       };
     }
     case 'save/write':

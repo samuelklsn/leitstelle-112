@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadContentFromDirs } from '@ls112/content/node';
+import { loadContentFromDirs, loadWithMods } from '@ls112/content/node';
 import { simTimeFrom } from '@ls112/sim';
 import type { HostMessage } from '@ls112/protocol';
 import { SimHost, type ClientPort } from './host';
@@ -65,7 +65,8 @@ describe('SimHost', () => {
     ]);
     const world = port.last('world')?.world;
     expect(world?.addresses.length).toBeGreaterThan(1000);
-    expect(world?.map.roads.features.length).toBeGreaterThan(1000);
+    // Straßen werden zu Linienzügen je Straße zusammengefasst.
+    expect(world?.map.roads.features.length).toBeGreaterThan(200);
   });
 
   it('läuft im Takt, setzt Pause und Zeitraffer', () => {
@@ -163,5 +164,57 @@ describe('SimHost', () => {
     expect(port.last('error')?.code).toBe('loadFailed');
     port.close();
     expect(host.clientCount).toBe(0);
+  });
+
+  it('wechselt für ein neues Spiel die Region und lädt Spielstände in ihrer Region', () => {
+    const root = join(import.meta.dirname, '..', '..', '..', '..', 'content');
+    const load = (region: string) =>
+      loadWithMods(
+        join(root, 'base'),
+        undefined,
+        region === 'base' ? undefined : { id: region, dir: join(root, 'regions', region) },
+      );
+    const store = new SqliteSaveStore(':memory:');
+    const loaded: string[] = [];
+    const host = new SimHost({
+      content,
+      log: silent,
+      store,
+      newSeed: () => 7,
+      startTime: () => simTimeFrom(2026, 11, 24, 7),
+      regions: [
+        { id: 'fulda', name: 'Landkreis Fulda' },
+        { id: 'base', name: content.region.name },
+      ],
+      region: 'base',
+      reloadContent: (region = 'base') => {
+        loaded.push(region);
+        const result = load(region);
+        return { content: result.bundle, mods: result.mods };
+      },
+    });
+    const port = new FakePort();
+    host.addClient(port);
+    expect(port.last('catalog')?.region).toBe('base');
+    expect(port.last('catalog')?.regions.map((r) => r.id)).toEqual(['fulda', 'base']);
+
+    port.send({ type: 'game/new', mode: 'free', region: 'fulda' });
+    expect(host.region).toBe('fulda');
+    expect(port.last('world')?.world.regionName).toBe('Landkreis Fulda');
+    expect(port.last('catalog')?.region).toBe('fulda');
+    host.save('manual', 'Fulda');
+    const fuldaSave = store.list()[0]?.id ?? 0;
+
+    // Unbekannte Regionen ändern nichts.
+    port.send({ type: 'game/new', mode: 'free', region: 'atlantis' });
+    expect(host.region).toBe('fulda');
+
+    port.send({ type: 'game/new', mode: 'free', region: 'base' });
+    expect(port.last('world')?.world.regionName).toBe(content.region.name);
+    expect(host.loadGame(fuldaSave)).toBe(true);
+    expect(host.region).toBe('fulda');
+    expect(port.last('world')?.world.regionName).toBe('Landkreis Fulda');
+    expect(loaded).toEqual(['fulda', 'base', 'fulda']);
+    store.close();
   });
 });

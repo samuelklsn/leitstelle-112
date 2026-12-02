@@ -19,8 +19,10 @@
 
 .brand {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
 }
 
 .brandMark {
@@ -49,11 +51,14 @@
 
 .menu {
   display: flex;
+  min-width: 0;
   gap: 2px;
+  overflow: hidden;
 }
 
 .menu button {
   padding: 5px 10px;
+  white-space: nowrap;
   border: none;
   border-radius: 4px;
   background: transparent;
@@ -69,6 +74,8 @@
 .clock {
   margin-left: auto;
   display: flex;
+  flex-shrink: 0;
+  white-space: nowrap;
   align-items: baseline;
   gap: 10px;
   font-family: var(--font-mono);
@@ -103,6 +110,7 @@
 
 .controls {
   display: flex;
+  flex-shrink: 0;
   gap: 4px;
 }
 
@@ -256,4 +264,11 @@
 .single > * {
   flex: 1;
   min-height: 0;
+}
+
+/* Schmale Fenster: Schichtnummer weglassen, damit die Kopfzeile einzeilig bleibt. */
+@media (max-width: 1700px) {
+  .shift {
+    display: none;
+  }
 }

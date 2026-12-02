@@ -14,7 +14,7 @@ afterAll(() => {
 
 /**
  * Synthetischer OSM-Auszug: zwei Orte mit Straßenraster, eine Landstraße dazwischen, einige
- * Hausnummern, Klinik, Feuerwache, Rettungswache, Wald und Fluss. Koordinaten um 50,9° N / 9,3° O.
+ * Hausnummern, Klinik, Feuerwache (wird ignoriert), Rettungswache, Wald und Fluss. Koordinaten um 50,9° N / 9,3° O.
  */
 function syntheticOsm(): string {
   const parts: string[] = ['<?xml version="1.0" encoding="UTF-8"?>', '<osm version="0.6">'];
@@ -126,9 +126,8 @@ describe('OSM-Import (ADR-0020)', () => {
     expect(region.river).toBeDefined();
     expect(region.forests).toHaveLength(1);
     const e = files.einrichtungen as { stations: { kind: string; turnout?: unknown }[] };
-    expect(e.stations.filter((s) => s.kind === 'feuerwache')).toHaveLength(2);
-    // Freiwillige Feuerwehr: längere Ausrückzeit; Feuerwache: hauptamtlich.
-    expect(e.stations.filter((s) => s.kind === 'feuerwache' && s.turnout)).toHaveLength(1);
+    // Reiner Rettungsdienst (ADR-0021): Feuerwachen aus OSM werden nicht übernommen.
+    expect(e.stations.filter((s) => s.kind === 'feuerwache')).toHaveLength(0);
   });
 
   it('das Mod ersetzt den fiktiven Landkreis und lässt sich spielen', () => {

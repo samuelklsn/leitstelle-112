@@ -226,6 +226,13 @@ function contentDir(): string {
     : join(__dirname, '..', '..', '..', 'content', 'base');
 }
 
+/** Mitgelieferte echte Regionen (ADR-0021), neben den Basisinhalten. */
+function regionsDir(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'content', 'regions')
+    : join(__dirname, '..', '..', '..', 'content', 'regions');
+}
+
 function startSimHost(resume = false): void {
   const child = utilityProcess.fork(join(__dirname, 'sim-host.cjs'), [], {
     serviceName: 'Leitstelle 112 – Simulation',
@@ -236,6 +243,7 @@ function startSimHost(resume = false): void {
       LS112_CRASH_DIR: crashDir,
       LS112_APP_VERSION: app.getVersion(),
       LS112_CONTENT_DIR: contentDir(),
+      LS112_REGIONS_DIR: regionsDir(),
       LS112_SAVE_FILE: join(app.getPath('userData'), 'saves.db'),
       LS112_RESUME: resume ? '1' : '0',
       LS112_MODS_DIR: modsDir,

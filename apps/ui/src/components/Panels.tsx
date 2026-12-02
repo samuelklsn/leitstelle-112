@@ -176,9 +176,29 @@ export function IncidentList() {
                     </button>
                   </span>
                 )}
-                {i.policeRequested && i.status !== 'closed' && (
-                  <span className={css.flag}>{t('incidents.policeRequested')}</span>
-                )}
+                {i.status !== 'closed' &&
+                  i.supportRequested.map((agency) => (
+                    <span key={agency} className={css.flagAlarm}>
+                      ⚠ {t(`support.requested.${agency}`)}{' '}
+                      <button
+                        type="button"
+                        className={css.smallBtn}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          command({ type: 'incident/notify', incidentId: i.id, agency });
+                        }}
+                        data-testid={`notify-${agency}-${i.id}`}
+                      >
+                        {t(`support.notify.${agency}`)}
+                      </button>
+                    </span>
+                  ))}
+                {i.status !== 'closed' &&
+                  i.notified.map((agency) => (
+                    <span key={agency} className={css.flag}>
+                      {t(`support.notified.${agency}`)}
+                    </span>
+                  ))}
                 {i.history && i.history.count > 0 && (
                   <span className={css.flag} title={t('incidents.historyHint')}>
                     {t('incidents.history', { count: i.history.count })}
@@ -322,7 +342,7 @@ function VehicleRow(props: {
       data-testid="vehicle-row"
     >
       <FmsChip status={v.status} />
-      <div className={css.vehicleName}>
+      <div className={css.vehicleName} title={info?.callsign}>
         <strong>{info?.type}</strong> <span className={css.mono}>{info?.short}</span>
       </div>
       <div className={css.vehicleTask}>
@@ -432,13 +452,21 @@ function logClass(e: LogEntry): string | undefined {
         'wrongLocation',
         'requestTransport',
         'defect',
+        'supportRequest',
       ].includes(e.message)
     )
       return css.logAlarm;
     if (
-      ['requestBreak', 'disinfection', 'refuel', 'offDuty', 'grounded', 'externalMission'].includes(
-        e.message,
-      )
+      [
+        'requestBreak',
+        'disinfection',
+        'refuel',
+        'offDuty',
+        'grounded',
+        'externalMission',
+        'supportSelf',
+        'supportWaiting',
+      ].includes(e.message)
     )
       return css.logWarn;
     return css.logRadio;
@@ -458,7 +486,9 @@ function describe(e: LogEntry, L: Lookup, t: TFunction): string {
       const text =
         e.message === 'status'
           ? t('radio.status', { status: e.status, text: t(`fms.${e.status.toString()}`) })
-          : t(`radio.${e.message}`);
+          : e.detail !== undefined
+            ? t(`radio.${e.message}`, { detail: t(`support.detail.${e.detail}`) })
+            : t(`radio.${e.message}`);
       return `${who?.type ?? ''} ${who?.short ?? e.vehicleId}${e.incidentId ? ` (${e.incidentId})` : ''}: ${text}`;
     }
     case 'call/accepted':
