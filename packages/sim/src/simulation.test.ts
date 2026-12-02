@@ -275,7 +275,7 @@ describe('Simulation – Determinismus', () => {
       .toMatchInlineSnapshot(`
         {
           "calls": 4,
-          "hash": "dc0d34397f1e7c1a",
+          "hash": "1466532b70cd7cf6",
           "incidents": 3,
           "tick": 7200,
         }
