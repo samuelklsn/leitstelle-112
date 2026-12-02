@@ -36,16 +36,25 @@ export interface ModStatus {
   readonly problems?: readonly string[];
 }
 
+/** Eine mitgelieferte Region (ADR-0021): Ordner unter `content/regions`. */
+export interface RegionDir {
+  readonly id: string;
+  readonly dir: string;
+}
+
 /**
- * Basis plus Mods aus Unterordnern (ADR-0019). Jeder Mod wird einzeln geprüft: Ein fehlerhafter
- * Mod wird übersprungen und gemeldet, statt das Spiel zu blockieren.
+ * Basis, optional eine mitgelieferte Region und Mods aus Unterordnern (ADR-0019, ADR-0021). Die
+ * Region muss fehlerfrei laden; jeder Mod wird einzeln geprüft: Ein fehlerhafter Mod wird
+ * übersprungen und gemeldet, statt das Spiel zu blockieren.
  */
 export function loadWithMods(
   baseDir: string,
   modsDir: string | undefined,
+  region?: RegionDir,
 ): { bundle: ContentBundle; mods: ModStatus[] } {
   const base: ContentLayer = { id: 'base', files: readContentFiles(baseDir) };
   const layers: ContentLayer[] = [base];
+  if (region) layers.push({ id: region.id, files: readContentFiles(region.dir) });
   const status: ModStatus[] = [];
   let bundle = loadContentLayers(layers);
   const folders =

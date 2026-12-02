@@ -52,9 +52,16 @@ export function StartScreen() {
   const scenarios = catalog?.scenarios ?? world?.scenarios ?? [];
   const presets = catalog?.hilfsfristPresets ?? world?.hilfsfristPresets ?? [];
   const [hilfsfrist, setHilfsfrist] = useState('');
+  const regions = catalog?.regions ?? [];
+  const [region, setRegion] = useState('');
+  const chosenRegion = region || catalog?.region || '';
+  const regionInfo = regions.find((r) => r.id === chosenRegion);
+  // Szenarien gehören zur geladenen Region; nach einem Wechsel gelten sie erst im neuen Spiel.
+  const sameRegion = chosenRegion === (catalog?.region ?? chosenRegion);
   const extra = {
-    ...(scenario ? { scenario } : {}),
+    ...(scenario && sameRegion ? { scenario } : {}),
     ...(hilfsfrist ? { hilfsfrist } : {}),
+    ...(chosenRegion ? { region: chosenRegion } : {}),
   };
   return (
     <div className={ov.start} data-testid="start-screen">
@@ -69,6 +76,27 @@ export function StartScreen() {
         <p className={ov.region}>
           {world?.centerName} · {world?.regionName}
         </p>
+        {regions.length > 1 && (
+          <label className={ov.startPreset}>
+            {t('start.region')}
+            <select
+              value={chosenRegion}
+              onChange={(e) => {
+                setRegion(e.target.value);
+              }}
+              data-testid="start-region"
+            >
+              {regions.map((r) => (
+                <option key={r.id} value={r.id} title={r.description}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            {regionInfo?.description && (
+              <small className={ov.regionNote}>{regionInfo.description}</small>
+            )}
+          </label>
+        )}
         <div className={ov.cards}>
           <button
             type="button"
@@ -86,7 +114,7 @@ export function StartScreen() {
             type="button"
             className={ov.card}
             onClick={() => {
-              newGame('tutorial');
+              newGame('tutorial', undefined, chosenRegion ? { region: chosenRegion } : {});
             }}
             data-testid="start-tutorial"
           >
@@ -121,7 +149,7 @@ export function StartScreen() {
             ))}
           </select>
         </label>
-        {scenarios.length > 0 && (
+        {scenarios.length > 0 && sameRegion && (
           <label className={ov.startPreset}>
             {t('start.scenario')}
             <select

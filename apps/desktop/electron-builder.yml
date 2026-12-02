@@ -13,6 +13,9 @@ asar: true
 extraResources:
   - from: ../../content/base
     to: content/base
+  # Echte Regionen aus OpenStreetMap (ADR-0021), ODbL – Namensnennung in content/LICENSE.md.
+  - from: ../../content/regions
+    to: content/regions
   - from: ../../content/LICENSE.md
     to: content/LICENSE.md
 win:

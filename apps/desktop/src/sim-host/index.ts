@@ -3,11 +3,13 @@
  * Lädt die Inhalte, verwaltet Spielstände, empfängt MessagePorts der Fenster und betreibt den Takt.
  */
 import { randomInt } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { MessagePortMain } from 'electron';
 import { loadWithMods } from '@ls112/content/node';
 import { hashString32, simTimeFrom } from '@ls112/sim';
-import type { HostMessage, StartPreset } from '@ls112/protocol';
+import type { HostMessage, RegionOption, StartPreset } from '@ls112/protocol';
 import { createLogger } from '../shared/logger';
 import { writeCrashReport } from '../shared/crash';
 import { SimHost, type ClientPort } from './host';
@@ -24,14 +26,61 @@ const log = createLogger(logDir, 'sim-host');
 const started = performance.now();
 const contentDir = env.LS112_CONTENT_DIR ?? 'content/base';
 const modsDir = env.LS112_MODS_DIR;
-/** Basis plus Mods (ADR-0019); fehlerhafte Mods werden übersprungen und gemeldet. */
-function loadAll() {
-  const result = loadWithMods(contentDir, modsDir);
+const regionsDir = env.LS112_REGIONS_DIR ?? 'content/regions';
+
+/**
+ * Mitgelieferte Regionen (ADR-0021): je Unterordner von `content/regions` mit `mod.json`, dazu
+ * der fiktive Übungslandkreis der Basis (ID `base`).
+ */
+function listRegions(): RegionOption[] {
+  const out: RegionOption[] = [];
+  if (existsSync(regionsDir))
+    for (const folder of readdirSync(regionsDir).sort()) {
+      const file = join(regionsDir, folder, 'mod.json');
+      if (!statSync(join(regionsDir, folder)).isDirectory() || !existsSync(file)) continue;
+      try {
+        const meta = (
+          JSON.parse(readFileSync(file, 'utf8')) as {
+            mod?: { name?: unknown; description?: unknown };
+          }
+        ).mod;
+        if (typeof meta?.name !== 'string') continue;
+        out.push({
+          id: folder,
+          name: meta.name,
+          ...(typeof meta.description === 'string' ? { description: meta.description } : {}),
+        });
+      } catch (error) {
+        log.warn({ err: error, folder }, 'Region übersprungen');
+      }
+    }
+  return out;
+}
+const regions = listRegions();
+
+/** Basis, Region und Mods (ADR-0019, ADR-0021); fehlerhafte Mods werden übersprungen. */
+function loadAll(region: string) {
+  const result = loadWithMods(
+    contentDir,
+    modsDir,
+    region === 'base' ? undefined : { id: region, dir: join(regionsDir, region) },
+  );
   for (const m of result.mods)
     if (!m.ok) log.warn({ mod: m.folder, problems: m.problems }, 'Mod übersprungen');
   return result;
 }
-const loaded = loadAll();
+
+// Standard: die erste echte Region (Landkreis Fulda), sonst der Übungslandkreis.
+const wanted = env.LS112_REGION ?? regions[0]?.id ?? 'base';
+let region = wanted;
+let loaded: ReturnType<typeof loadAll>;
+try {
+  loaded = loadAll(region);
+} catch (error) {
+  log.error({ err: error, region }, 'Region nicht ladbar – Übungslandkreis wird geladen');
+  region = 'base';
+  loaded = loadAll(region);
+}
 const content = loaded.bundle;
 let store: SaveStore | undefined;
 try {
@@ -79,9 +128,23 @@ const host = new SimHost({
   },
   startTime: shiftStart,
   mods: loaded.mods,
-  reloadContent: () => {
-    const next = loadAll();
-    return { content: next.bundle, mods: next.mods };
+  regions: [
+    ...regions,
+    {
+      id: 'base',
+      // Name des Übungslandkreises: aus der Basis allein (die geladene Region überdeckt ihn).
+      name:
+        region === 'base'
+          ? content.region.name
+          : loadWithMods(contentDir, undefined).bundle.region.name,
+      description: 'Fiktiver Übungslandkreis – klein und übersichtlich zum Einstieg.',
+    },
+  ],
+  region,
+  reloadContent: (next = region) => {
+    const result = loadAll(next);
+    region = next;
+    return { content: result.bundle, mods: result.mods };
   },
   scenarioStart: (hour, month) => {
     const now = new Date();

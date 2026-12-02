@@ -442,6 +442,7 @@
     "loadText": "Gespeicherte Schicht fortsetzen.",
     "disclaimer": "Ein Spiel – kein Schulungswerkzeug. Alle Orte und Personen sind frei erfunden.",
     "when": "Spielbeginn (freies Spiel):",
+    "region": "Region:",
     "preset": {
       "today": "Heute – Wetter und Kalender wie draußen",
       "winter": "Winter – Glätte, Schnee, Grippewelle",

@@ -14,6 +14,7 @@ import {
   type SimEvent,
   type Speed,
   type ModStatusView,
+  type RegionOption,
   type StartPreset,
   type WorldInfo,
 } from '@ls112/protocol';
@@ -80,7 +81,7 @@ interface SimStore {
   newGame: (
     mode: GameMode,
     start?: StartPreset,
-    extra?: { scenario?: string; hilfsfrist?: string },
+    extra?: { scenario?: string; hilfsfrist?: string; region?: string },
   ) => void;
   /** Geladene und übersprungene Mods (ADR-0019). */
   mods: readonly ModStatusView[];
@@ -88,6 +89,8 @@ interface SimStore {
   catalog: {
     scenarios: WorldInfo['scenarios'];
     hilfsfristPresets: WorldInfo['hilfsfristPresets'];
+    regions: readonly RegionOption[];
+    region: string;
   } | null;
   /** Kartenauswahl für Editoren: nächster Klick auf die Karte liefert Koordinaten. */
   mapPick: ((x: number, y: number) => void) | null;
@@ -210,7 +213,12 @@ function handleHostMessage(message: HostMessage): void {
       return;
     case 'catalog':
       useSim.setState({
-        catalog: { scenarios: message.scenarios, hilfsfristPresets: message.hilfsfristPresets },
+        catalog: {
+          scenarios: message.scenarios,
+          hilfsfristPresets: message.hilfsfristPresets,
+          regions: message.regions,
+          region: message.region,
+        },
       });
       return;
     case 'state': {
