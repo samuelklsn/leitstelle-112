@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import type { MessagePortMain } from 'electron';
-import { loadWithMods } from '@ls112/content/node';
+import { loadWithMods, readRegionName } from '@ls112/content/node';
 import { hashString32, simTimeFrom } from '@ls112/sim';
 import type { HostMessage, RegionOption, StartPreset } from '@ls112/protocol';
 import { createLogger } from '../shared/logger';
@@ -134,9 +134,7 @@ const host = new SimHost({
       id: 'base',
       // Name des Übungslandkreises: aus der Basis allein (die geladene Region überdeckt ihn).
       name:
-        region === 'base'
-          ? content.region.name
-          : loadWithMods(contentDir, undefined).bundle.region.name,
+        region === 'base' ? content.region.name : (readRegionName(contentDir) ?? 'Übungslandkreis'),
       description: 'Fiktiver Übungslandkreis – klein und übersichtlich zum Einstieg.',
     },
   ],

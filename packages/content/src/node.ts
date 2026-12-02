@@ -1,6 +1,7 @@
 /** Lädt Inhalte aus einem Ordner (Node/Electron). Getrennt, damit der Kern ohne `fs` auskommt. */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { parse } from 'yaml';
 import { ContentError, loadContent, loadContentLayers, type ContentFile, type ContentLayer } from './loader';
 import type { ContentBundle } from './schema';
 
@@ -84,4 +85,19 @@ export function loadWithMods(
     }
   }
   return { bundle, mods: status };
+}
+
+/**
+ * Name der Region in einem Inhaltsordner, ohne alles zu laden und zu prüfen – für die
+ * Regionsauswahl beim Start (ADR-0021). Liest nur Dateien mit einem `region:`-Abschnitt.
+ */
+export function readRegionName(dir: string): string | undefined {
+  for (const file of readContentFiles(dir)) {
+    if (!/^region:|^{"region":/m.test(file.text)) continue;
+    const data = (file.path.toLowerCase().endsWith('.json')
+      ? JSON.parse(file.text)
+      : parse(file.text)) as { region?: { name?: unknown } } | null;
+    if (typeof data?.region?.name === 'string') return data.region.name;
+  }
+  return undefined;
 }

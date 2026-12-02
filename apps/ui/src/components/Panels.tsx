@@ -342,7 +342,7 @@ function VehicleRow(props: {
       data-testid="vehicle-row"
     >
       <FmsChip status={v.status} />
-      <div className={css.vehicleName}>
+      <div className={css.vehicleName} title={info?.callsign}>
         <strong>{info?.type}</strong> <span className={css.mono}>{info?.short}</span>
       </div>
       <div className={css.vehicleTask}>

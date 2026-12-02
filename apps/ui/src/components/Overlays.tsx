@@ -108,7 +108,9 @@ export function StartScreen() {
             autoFocus
           >
             <strong>{t('start.free')}</strong>
-            <span>{t('start.freeText')}</span>
+            <span>
+              {t('start.freeText', { region: regionInfo?.name ?? world?.regionName ?? '' })}
+            </span>
           </button>
           <button
             type="button"

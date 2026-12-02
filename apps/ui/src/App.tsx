@@ -92,7 +92,7 @@ function Header({ secondary = false }: { secondary?: boolean }) {
   const openDialog = useSim((s) => s.openDialog);
   const paused = host?.paused ?? false;
   return (
-    <header className={css.header}>
+    <header className={css.header} data-testid="app-header">
       <div className={css.brand}>
         <span className={css.brandMark} aria-hidden="true">
           112
