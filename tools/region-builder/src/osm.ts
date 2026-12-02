@@ -401,7 +401,7 @@ export function buildRegionMod(osm: OsmData, options: BuildOptions): ModFiles {
     roadSections.push([si, first.id, last.id, own[Math.floor(own.length / 2)] ?? 0]);
   });
 
-  // Einrichtungen: Kliniken, Feuerwachen, Rettungswachen.
+  // Einrichtungen: Kliniken und Rettungswachen – Feuerwachen gehören nicht ins Spiel (ADR-0021).
   const facilities = (pred: (t: Readonly<Record<string, string>>) => boolean) => {
     const out: { name: string; p: Vec }[] = [];
     for (const node of osm.nodes.values())
@@ -413,7 +413,6 @@ export function buildRegionMod(osm: OsmData, options: BuildOptions): ModFiles {
     return out;
   };
   const hospitalsRaw = facilities((t) => t.amenity === 'hospital');
-  const fireRaw = facilities((t) => t.amenity === 'fire_station');
   const ambulanceRaw = facilities((t) => t.emergency === 'ambulance_station');
   const biggest = towns[0];
   if (!biggest) throw new Error('Kein Ort');
@@ -485,42 +484,6 @@ export function buildRegionMod(osm: OsmData, options: BuildOptions): ModFiles {
       ],
     });
   }
-  fireRaw.forEach((s, i) => {
-    const town = nearestTown(s.p);
-    const no = (i + 1).toString();
-    const career = /feuerwache|berufsfeuerwehr/i.test(s.name);
-    stations.push({
-      id: `${ns}:fw-${no}`,
-      name: s.name || `Feuerwehr ${town.name}`,
-      kind: 'feuerwache',
-      position: [Math.round(s.p[0]), Math.round(s.p[1])],
-      ...(career ? {} : { turnout: { day: [240, 420], night: [300, 480] } }),
-      vehicles: [
-        { id: `${ns}:hlf-${no}`, callsign: `Florian ${town.name} ${no}/46-1`, type: 'base:hlf' },
-        ...(career
-          ? [
-              {
-                id: `${ns}:elw-${no}`,
-                callsign: `Florian ${town.name} ${no}/11-1`,
-                type: 'base:elw1',
-              },
-              {
-                id: `${ns}:dlk-${no}`,
-                callsign: `Florian ${town.name} ${no}/33-1`,
-                type: 'base:dlk',
-              },
-            ]
-          : [
-              {
-                id: `${ns}:lf-${no}`,
-                callsign: `Florian ${town.name} ${no}/44-1`,
-                type: 'base:lf',
-              },
-            ]),
-      ],
-    });
-  });
-
   // Wald und größter Fluss für die Karte.
   const forests = osm.ways
     .filter((w) => w.tags.landuse === 'forest' || w.tags.natural === 'wood')

@@ -361,7 +361,7 @@ describe('Konfiguration', () => {
 
   it('startet mit allen Fahrzeugen auf ihrer Wache – Status 2 oder außer Dienst', () => {
     const sim = newSim();
-    expect(sim.raw.vehicles).toHaveLength(37);
+    expect(sim.raw.vehicles).toHaveLength(21);
     expect(sim.raw.vehicles.every((v) => v.node === v.homeNode)).toBe(true);
     // Dienstag, 7 Uhr: Tages-RTW, ITW und ein KTW beginnen erst um 8 Uhr. Der Hubschrauber
     // hängt vom Wetter ab und wird hier nicht betrachtet.
@@ -387,9 +387,10 @@ describe('Statische Weltdaten', () => {
     expect(info.streets.length).toBe(sim.world.streets.length);
     expect(info.map.roads.features.length).toBe(sim.world.segments.length);
     expect(info.keywords.map((k) => k.code)).toEqual(
-      expect.arrayContaining(['RD 1', 'RD 2', 'RD 3', 'RD 0', 'B 1', 'B 2', 'TH 2']),
+      expect.arrayContaining(['RD 1', 'RD 2', 'RD 3', 'RD 0', 'MANV 1']),
     );
-    expect(info.fireScenarios.length).toBeGreaterThanOrEqual(8);
+    // Reiner Rettungsdienst (ADR-0021).
+    expect(info.fireScenarios).toHaveLength(0);
     expect(info.diagnoses.every((d) => d.name.length > 0)).toBe(true);
     // Keine verborgene Wahrheit in den statischen Daten.
     expect(JSON.stringify(info)).not.toContain('needsDoctor');

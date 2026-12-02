@@ -226,3 +226,9 @@ fireScenarios:
       - {type: base:rw, count: 1}
     workMinutes: [35, 55]
     casualty: {diagnosis: base:traffic-injury, probability: 1}
+
+# Test-Vorlage (ADR-0021): Das Basisspiel enthält keine Feuerwehr mehr; die ruhenden
+# Feuerwehr-Systeme des Kerns werden mit diesen Inhalten weiter geprüft.
+settingsOverride:
+  calls: {fireShare: 0.15}
+  hilfsfrist: {fireMinutes: 10}

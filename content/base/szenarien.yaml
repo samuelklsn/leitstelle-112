@@ -13,7 +13,7 @@ scenarios:
     durationHours: 2
     calls:
       - {atMinutes: 1, diagnosis: base:fall, town: base:brakenfeld}
-      - {atMinutes: 6, fire: base:th-trapped}
+      - {atMinutes: 6, diagnosis: base:traffic-injury}
       - {atMinutes: 12, diagnosis: base:traffic-injury}
       - {atMinutes: 20, diagnosis: base:fall, town: base:ellerbach}
       - {atMinutes: 35, mci: base:mci-pileup}
@@ -34,8 +34,8 @@ scenarios:
   - id: base:szenario-sommerfest
     name: Hitzetag mit Volksfest
     description: >-
-      32 Grad, Flächenbrände am Waldrand und ein Volksfest im Landkreis. Behalten Sie Feuerwehr und
-      Rettungsdienst gleichzeitig im Griff.
+      32 Grad, ein Volksfest im Landkreis und viele ältere Menschen, denen die Hitze zusetzt.
+      Behalten Sie die Notfälle und die Krankentransporte gleichzeitig im Griff.
     startHour: 14
     month: 7
     weather: base:hitze
@@ -43,8 +43,8 @@ scenarios:
     durationHours: 3
     events: [base:volksfest]
     calls:
-      - {atMinutes: 2, fire: base:vegetation}
+      - {atMinutes: 2, diagnosis: base:exsiccosis}
       - {atMinutes: 9, diagnosis: base:exsiccosis}
       - {atMinutes: 15, diagnosis: base:intoxication, town: base:brakenfeld}
-      - {atMinutes: 30, fire: base:vegetation, town: base:hagenried}
+      - {atMinutes: 30, diagnosis: base:exsiccosis, town: base:hagenried}
     goals: {hilfsfristQuota: 0.8, maxErrors: 5}

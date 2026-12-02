@@ -95,12 +95,14 @@ describe('Wetter', () => {
     );
   });
 
-  it('Hitze bringt Flächenbrände und Exsikkose', () => {
+  it('Hitze häuft Exsikkose', () => {
     const sim = simAt(simTimeFrom(2026, 7, 20, 14));
     const ctx = ctxOf(sim);
+    sim.raw.world.weatherId = 'base:klar';
+    const clear = mixWeights(ctx).diagnoses;
     sim.raw.world.weatherId = 'base:hitze';
-    const fire = baseContent().fireScenarios.findIndex((s) => s.id === 'base:vegetation');
-    expect(share(mixWeights(ctx).fire, fire)).toBeGreaterThan(0.08);
+    const ex = baseContent().diagnoses.findIndex((d) => d.id === 'base:exsiccosis');
+    expect(share(mixWeights(ctx).diagnoses, ex)).toBeGreaterThan(share(clear, ex) * 4);
   });
 });
 

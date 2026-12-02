@@ -276,7 +276,10 @@ export function ScenarioEditor() {
                     }}
                   >
                     <option value="diagnosis">{t('editor.kind.diagnosis')}</option>
-                    <option value="fire">{t('editor.kind.fire')}</option>
+                    {/* Feuerwehrlagen nur, wenn ein Mod sie mitbringt (ADR-0021). */}
+                    {options.fire.length > 0 && (
+                      <option value="fire">{t('editor.kind.fire')}</option>
+                    )}
                     <option value="mci">{t('editor.kind.mci')}</option>
                   </select>
                 </td>

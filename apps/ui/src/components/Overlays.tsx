@@ -345,14 +345,12 @@ export function EvaluationDialog({ shift }: { shift: ShiftStats | undefined }) {
           <span>{t('evaluation.hilfsfrist')}</span>
           <strong className={quota >= target ? css.ok : css.bad}>{quota} %</strong>
         </div>
-        <div className={css.kpi}>
-          <span>{t('evaluation.fire')}</span>
-          <strong>
-            {s.fireMeasured > 0
-              ? `${Math.round((100 * s.fireMet) / s.fireMeasured).toString()} %`
-              : '–'}
-          </strong>
-        </div>
+        {s.fireMeasured > 0 && (
+          <div className={css.kpi}>
+            <span>{t('evaluation.fire')}</span>
+            <strong>{`${Math.round((100 * s.fireMet) / s.fireMeasured).toString()} %`}</strong>
+          </div>
+        )}
         <div className={css.kpi}>
           <span>{t('evaluation.orders')}</span>
           <strong>
