@@ -1,8 +1,26 @@
 # Eigene Region aus OpenStreetMap
 
-Leitstelle 112 spielt im fiktiven Landkreis Brakenfeld. Mit dem Region-Builder lässt sich daraus
-ein echter Landkreis machen – aus OpenStreetMap-Daten, offline und ohne dass das Spiel diese Daten
-selbst mitbringt ([ADR-0020](adr/0020-osm-regionen.md)).
+Leitstelle 112 spielt seit Version 2.0 im echten Landkreis Fulda, der als Regionspaket mitkommt
+([ADR-0021](adr/0021-neuausrichtung-rettungsdienst.md), [Daten und Annahmen](domain/region-fulda.md)).
+Mit dem Region-Builder lässt sich jeder andere Landkreis als Mod erzeugen – aus OpenStreetMap-Daten,
+offline im Spiel ([ADR-0020](adr/0020-osm-regionen.md)).
+
+## Schnellweg: Rezept und Overpass
+
+Ein **Rezept** (YAML, Vorlage: [`tools/region-builder/regions/fulda.yaml`](../tools/region-builder/regions/fulda.yaml))
+nennt den OSM-Namen des Kreises, die Einwohnerzahl und Wachen, Fahrzeuge und Kliniken mit
+Koordinaten. Dann lädt der Builder den Auszug einmalig über die Overpass-API und erzeugt das Paket:
+
+```powershell
+pnpm --filter @ls112/region-builder region -- fetch --recipe regions/mein-kreis.yaml --cache C:/dev/osm-cache
+```
+
+```powershell
+pnpm --filter @ls112/region-builder region -- build --recipe regions/mein-kreis.yaml --cache C:/dev/osm-cache --out "$env:APPDATA/Leitstelle112/mods/mein-kreis"
+```
+
+Das Paket enthält dann auch das Kartenbild (Straßen, Flächen, Gewässer, Kreisgrenze). Ohne Rezept
+leitet der Builder Wachen und Kliniken aus den OSM-Einrichtungen ab (Weg unten).
 
 ## 1. OSM-Auszug besorgen
 
@@ -20,8 +38,7 @@ selbst mitbringt ([ADR-0020](adr/0020-osm-regionen.md)).
   ```
 
 Benötigt werden Straßen (`highway=*`), Orte (`place=city|town|village|hamlet`), möglichst
-Hausnummern (`addr:street`, `addr:housenumber`), Kliniken (`amenity=hospital`), Feuerwachen
-(`amenity=fire_station`) und Rettungswachen (`emergency=ambulance_station`). Wald (`landuse=forest`)
+Hausnummern (`addr:street`, `addr:housenumber`), Kliniken (`amenity=hospital`) und Rettungswachen (`emergency=ambulance_station`). Wald (`landuse=forest`)
 und Flüsse (`waterway=river`) erscheinen auf der Karte.
 
 ## 2. Region-Mod erzeugen
