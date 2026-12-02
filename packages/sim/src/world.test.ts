@@ -118,7 +118,7 @@ describe('Ereignisse und Einsatz-Regie', () => {
     }
   });
 
-  it('Silvester: mehr Notrufe, Feuerwerksverletzungen und Brände', () => {
+  it('Silvester: mehr Notrufe und Feuerwerksverletzungen', () => {
     const sim = simAt(simTimeFrom(2026, 12, 31, 17), 5, 1);
     const before = callFactor(ctxOf(sim)) / directorFactor(sim.raw.world, sim.time);
     sim.run(3600 + 60);

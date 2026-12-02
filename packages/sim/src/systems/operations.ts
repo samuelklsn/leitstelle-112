@@ -24,6 +24,7 @@ import {
 } from './mci';
 import { closeIncident } from './outcome';
 import { policeDelay } from './persons';
+import { onSupportSelf, readyAt, reportWaiting, requestSupport } from './support';
 import {
   accountDriving,
   airMs,
@@ -484,12 +485,14 @@ function arriveAtScene(ctx: Ctx, v: VehicleState): void {
     }
   }
   if (!incident.assessed && !hasAssessmentPending(ctx, incident, v)) {
-    const seq = v.taskSeq;
-    // Gefahr für Einsatzkräfte: ohne Polizei warten sie, bevor sie zum Patienten gehen.
-    const wait = policeDelay(ctx, incident, v);
-    if (wait > 0 && incident.knownDanger) addIncidentError(ctx, incident, 'policeNotRequested');
-    const delay = rangeInt(ctx.rng.crews, ASSESSMENT_SECONDS) * 1000 + wait;
-    ctx.schedule(ctx.state.time + delay, { kind: 'vehicle/assessed', vehicleId: v.id, seq });
+    // Verschlossene Tür oder Gewalt (ADR-0021): erst wenn Feuerwehr bzw. Polizei fertig sind.
+    const access = readyAt(incident, 'access');
+    if (access === undefined) {
+      requestSupport(ctx, incident, v, 'access');
+    } else {
+      if (access !== null && access > ctx.state.time) reportWaiting(ctx, v, incident, 'access');
+      scheduleAssessment(ctx, incident, v, access ?? 0);
+    }
   }
   if (incident.truth.mci) {
     mciOnArrive(ctx, incident, v);
@@ -499,6 +502,60 @@ function arriveAtScene(ctx: Ctx, v: VehicleState): void {
   }
   scheduleSceneDone(ctx, incident);
   checkFireWork(ctx, incident);
+}
+
+/** Erstbefund nach der Lageerkundung; Gefahr ohne Polizei verlängert die Wartezeit. */
+function scheduleAssessment(
+  ctx: Ctx,
+  incident: IncidentState,
+  v: VehicleState,
+  notBefore: number,
+): void {
+  const seq = v.taskSeq;
+  // Gefahr für Einsatzkräfte: ohne Polizei warten sie, bevor sie zum Patienten gehen.
+  const wait = policeDelay(ctx, incident, v);
+  if (wait > 0 && incident.knownDanger) addIncidentError(ctx, incident, 'policeNotRequested');
+  const delay = rangeInt(ctx.rng.crews, ASSESSMENT_SECONDS) * 1000 + wait;
+  const at = Math.max(ctx.state.time, notBefore) + delay;
+  ctx.schedule(at, { kind: 'vehicle/assessed', vehicleId: v.id, seq });
+}
+
+/** Das erste Rettungsmittel vor Ort, das den Einsatz bearbeitet. */
+function crewOnScene(ctx: Ctx, incident: IncidentState): VehicleState | undefined {
+  return incident.vehicleIds
+    .map((id) => findVehicle(ctx, id))
+    .find((o): o is VehicleState => !!o && o.task === 'onScene' && isRdUnit(ctx, o));
+}
+
+/**
+ * Feuerwehr bzw. Polizei sind fertig (ADR-0021): Tür offen, Lage sicher, Person befreit,
+ * Tragehilfe da. Die Besatzung arbeitet weiter.
+ */
+export function onSupportReady(ctx: Ctx, incidentId: string): void {
+  const incident = findIncident(ctx, incidentId);
+  if (!incident || incident.status === 'closed' || incident.truth.mci) return;
+  const crew = crewOnScene(ctx, incident);
+  const access = readyAt(incident, 'access');
+  if (typeof access === 'number' && access <= ctx.state.time && !incident.assessed && crew) {
+    radio(ctx, crew, 'supportDone', 'access');
+    scheduleAssessment(ctx, incident, crew, ctx.state.time);
+  }
+  const transport = readyAt(incident, 'transport');
+  if (typeof transport === 'number' && transport <= ctx.state.time && incident.assessed && crew) {
+    radio(ctx, crew, 'supportDone', 'transport');
+    scheduleSceneDone(ctx, incident);
+  }
+}
+
+/** Die Besatzung wartet zu lange und fordert Feuerwehr bzw. Polizei selbst an. */
+export function onSupportSelfRequest(
+  ctx: Ctx,
+  incidentId: string,
+  agency: 'fire' | 'police',
+): void {
+  const incident = findIncident(ctx, incidentId);
+  if (!incident) return;
+  onSupportSelf(ctx, incident, agency, crewOnScene(ctx, incident));
 }
 
 /**
@@ -757,6 +814,14 @@ function scheduleSceneDone(ctx: Ctx, incident: IncidentState): void {
   // Eingeklemmte Person: Erst nach der technischen Rettung transportfähig.
   const fire = incident.truth.fire;
   if (fire && !fire.done && ctx.content.fireScenarios.get(fire.scenarioId)?.kind === 'th') return;
+  // Eingeklemmt oder Tragehilfe (ADR-0021): erst wenn die Feuerwehr fertig ist.
+  const support = readyAt(incident, 'transport');
+  if (support === undefined) {
+    const crew = crewOnScene(ctx, incident);
+    if (crew) requestSupport(ctx, incident, crew, 'transport');
+    return;
+  }
+  if (support !== null && support > ctx.state.time) return;
   // Transportiert wird bevorzugt bodengebunden; NAW/RTH nur, wenn kein RTW vor Ort ist.
   const onScene = incident.vehicleIds
     .map((id) => findVehicle(ctx, id))

@@ -160,7 +160,40 @@
     "mci_fire": "Das ganze Haus brennt! Leute stehen an den Fenstern, einige husten und können nicht mehr laufen!",
     "mci_hazmat": "Im Hallenbad riecht es stechend nach Chlor, viele haben Atemnot und Augenbrennen!",
     "mci_evacuation": "Im Pflegeheim ist der Strom ausgefallen, die Beatmungsgeräte und der Aufzug gehen nicht, wir müssen alle raus!",
-    "info_lonely": "Ach, ich wollte nur mal jemanden hören … mir geht es eigentlich ganz gut."
+    "info_lonely": "Ach, ich wollte nur mal jemanden hören … mir geht es eigentlich ganz gut.",
+    "collapse": "Er ist einfach umgekippt, war kurz weg und ist jetzt wieder da, aber ganz blass.",
+    "dizzy": "Ihr ist so schwindelig, alles dreht sich, sie kann nicht aufstehen.",
+    "high_blood_pressure": "Der Blutdruck ist über 220, sie hat Kopfschmerzen und sieht verschwommen.",
+    "headache": "Plötzlich ganz schlimme Kopfschmerzen, wie ein Schlag, so etwas hatte er noch nie.",
+    "palpitations": "Das Herz rast wie verrückt, sie spürt es bis in den Hals und ihr ist übel.",
+    "tearing_pain": "Ein reißender Schmerz zwischen den Schulterblättern, er ist kreidebleich.",
+    "found_dead": "Mein Nachbar macht seit Tagen nicht auf, durchs Fenster sehe ich ihn am Boden liegen.",
+    "fever_confused": "Sie hat über 40 Grad Fieber, ist ganz durcheinander und atmet so schnell.",
+    "vomit_blood": "Er erbricht Blut, ganz dunkel, und jetzt ist ihm schwarz vor Augen.",
+    "diabetic_high": "Er ist Diabetiker, hat seit Tagen Durst ohne Ende und ist jetzt ganz schläfrig.",
+    "vomiting": "Seit gestern Durchfall und Erbrechen, sie behält nichts mehr bei sich.",
+    "palliative": "Mein Mann ist schwer krank und wird zu Hause gepflegt, jetzt bekommt er ganz schlecht Luft.",
+    "back_pain": "Beim Bücken hat es im Rücken geknackt, er kommt vor Schmerzen nicht mehr hoch.",
+    "nosebleed": "Seit einer Stunde blutet die Nase und hört nicht auf, sie nimmt Blutverdünner.",
+    "cold_person": "Hier sitzt ein älterer Mann draußen auf der Bank, ganz kalt und zittert nicht mal mehr.",
+    "overdose_pills": "Meine Tochter hat Tabletten geschluckt, die ganze Packung ist leer!",
+    "drugs": "Mein Kumpel hat irgendwas genommen und ist jetzt kaum noch wach, die Lippen sind blau.",
+    "head_bleeding": "Oma ist gestürzt und hat eine Platzwunde am Kopf, es blutet ziemlich.",
+    "fall_height": "Er ist vom Gerüst gefallen, bestimmt vier Meter, und liegt jetzt da und stöhnt.",
+    "work_accident": "Arbeitsunfall in der Werkstatt, die Hand ist in die Maschine gekommen!",
+    "bike_accident": "Hier ist ein Radfahrer gestürzt, er blutet am Kopf und der Arm steht komisch ab.",
+    "motorbike_accident": "Ein Motorrad ist in der Kurve weggerutscht, der Fahrer liegt im Feld!",
+    "assault": "Hier gab es eine Schlägerei, einer liegt am Boden und blutet im Gesicht.",
+    "stab_wound": "Jemand ist mit einem Messer verletzt worden, es blutet stark am Bauch!",
+    "burn": "Sie hat sich mit kochendem Wasser verbrüht, der ganze Arm ist rot und hat Blasen.",
+    "electric": "Er hat beim Arbeiten einen Stromschlag bekommen und ist umgefallen!",
+    "drowning": "Wir haben ein Kind aus dem Wasser gezogen, es hustet und ist ganz blau!",
+    "dog_bite": "Ein Hund hat mich ins Bein gebissen, es blutet richtig.",
+    "sports_injury": "Beim Fußball umgeknickt, der Knöchel ist dick und er kann nicht auftreten.",
+    "child_breathing": "Mein Kleiner hat so einen bellenden Husten und pfeift beim Einatmen!",
+    "child_fall": "Mein Kind ist vom Klettergerüst gefallen und weint, der Arm tut weh.",
+    "labor": "Meine Frau hat Wehen, alle fünf Minuten, das ist das zweite Kind.",
+    "birth_now": "Das Baby kommt! Ich sehe schon den Kopf, was soll ich machen?"
   },
   "keyword": {
     "pick": "Stichwort wählen"
@@ -286,7 +319,11 @@
     "greenTreated": "Leichtverletzte vor Ort versorgt und entlassen.",
     "stagingReady": "Bereitstellungsraum eingerichtet, Fahrzeuge bitte dorthin.",
     "waitingForPolice": "Gefahr für die Besatzung – warten auf Polizei, bevor wir reingehen.",
-    "policeOnScene": "Polizei vor Ort, gehen zum Patienten."
+    "policeOnScene": "Polizei vor Ort, gehen zum Patienten.",
+    "supportRequest": "Sprechwunsch: Benötigen {{detail}} – bitte verständigen!",
+    "supportWaiting": "Warten auf {{detail}}.",
+    "supportDone": "{{detail}}",
+    "supportSelf": "Keine Rückmeldung – haben {{detail}} selbst über die Nachbarleitstelle angefordert."
   },
   "events": {
     "call/incoming": "Notruf {{id}} klingelt",
@@ -355,7 +392,9 @@
     "breakMissed": "Besatzung ohne Pause (Arbeitszeitverstoß)",
     "unsuitableTransport": "Ungeeignetes Fahrzeug für den Transportauftrag",
     "mciOverload": "Klinik bei der Großlage überlastet, obwohl andere aufnahmebereit waren",
-    "policeNotRequested": "Polizei trotz bekannter Gefahr nicht verständigt"
+    "policeNotRequested": "Polizei trotz bekannter Gefahr nicht verständigt",
+    "supportNotNotified": "Feuerwehr bzw. Polizei trotz Hinweis nicht verständigt",
+    "supportNotNeeded": "Feuerwehr bzw. Polizei ohne Anlass verständigt"
   },
   "evaluation": {
     "title": "Schichtauswertung",
@@ -716,5 +755,37 @@
   "sound": {
     "on": "Töne einschalten",
     "off": "Töne ausschalten"
+  },
+  "support": {
+    "title": "Weitere Stellen verständigen",
+    "explain": "Feuerwehr und Polizei kommen über die Nachbarleitstelle. Ohne Verständigung wartet die Besatzung vor Ort.",
+    "notify": {
+      "fire": "🚒 Feuerwehr verständigen",
+      "police": "🚓 Polizei verständigen"
+    },
+    "notified": {
+      "fire": "Feuerwehr verständigt",
+      "police": "Polizei verständigt"
+    },
+    "requested": {
+      "fire": "Besatzung fordert Feuerwehr",
+      "police": "Besatzung fordert Polizei"
+    },
+    "hint": {
+      "door": "Wohnung verschlossen – Türöffnung durch die Feuerwehr nötig",
+      "trapped": "Person eingeklemmt – technische Rettung durch die Feuerwehr",
+      "carry": "Schwerer Patient bzw. enges Treppenhaus – Tragehilfe durch die Feuerwehr",
+      "violence": "Gewalt oder Bedrohung vor Ort – Polizei zur Eigensicherung"
+    },
+    "detail": {
+      "door": "Feuerwehr zur Türöffnung",
+      "trapped": "Feuerwehr zur technischen Rettung, Person eingeklemmt",
+      "carry": "Feuerwehr zur Tragehilfe",
+      "violence": "Polizei, Lage unsicher",
+      "access": "Zugang frei, gehen jetzt zum Patienten.",
+      "transport": "Patient befreit bzw. Tragehilfe vor Ort – Abtransport beginnt.",
+      "fire": "die Feuerwehr",
+      "police": "die Polizei"
+    }
   }
 }

@@ -56,6 +56,8 @@ diagnoses:
     department: stroke
     onSceneMinutes: [12, 20]
     reports: [{key: stroke_signs, weight: 6}, {key: confused, weight: 3}, {key: fall, weight: 1}]
+    support:
+      - {reason: door, chance: 0.05, known: 0.5}
   - id: base:dyspnea
     name: Atemnot (COPD, Asthma, Herzinsuffizienz)
     weight: 9
@@ -68,6 +70,8 @@ diagnoses:
     infectious: 0.15
     onSceneMinutes: [15, 25]
     reports: [{key: breathing, weight: 9}, {key: unwell, weight: 1}]
+    support:
+      - {reason: carry, chance: 0.1, known: 0.3}
   - id: base:fall
     name: Häuslicher Sturz
     weight: 14
@@ -79,6 +83,9 @@ diagnoses:
     department: unfallchirurgie
     onSceneMinutes: [15, 30]
     reports: [{key: fall, weight: 9}, {key: helpless_person, weight: 2}]
+    support:
+      - {reason: door, chance: 0.12, known: 0.45}
+      - {reason: carry, chance: 0.08, known: 0.3}
   - id: base:hypoglycemia
     name: Unterzuckerung
     weight: 5
@@ -102,6 +109,8 @@ diagnoses:
     department: herzkatheter
     onSceneMinutes: [35, 55]
     reports: [{key: not_responding, weight: 6}, {key: cpr, weight: 3}, {key: unconscious, weight: 3}]
+    support:
+      - {reason: door, chance: 0.04, known: 0.7}
   - id: base:traffic-injury
     name: Verkehrsunfall mit Verletztem
     weight: 6
@@ -115,6 +124,8 @@ diagnoses:
     onSceneMinutes: [20, 35]
     outdoor: true
     reports: [{key: traffic_accident, weight: 1}]
+    support:
+      - {reason: trapped, chance: 0.2, known: 0.75}
   - id: base:febrile-seizure
     name: Fieberkrampf beim Kleinkind
     weight: 2
@@ -150,6 +161,8 @@ diagnoses:
     onSceneMinutes: [10, 20]
     outdoor: true
     reports: [{key: drunk, weight: 6}, {key: helpless_person, weight: 4}]
+    support:
+      - {reason: violence, chance: 0.1, known: 0.5}
   - id: base:psych
     name: Psychiatrischer Notfall
     weight: 3
@@ -161,6 +174,9 @@ diagnoses:
     department: psychiatrie
     onSceneMinutes: [20, 35]
     reports: [{key: confused, weight: 5}, {key: helpless_person, weight: 3}]
+    support:
+      - {reason: violence, chance: 0.2, known: 0.6}
+      - {reason: door, chance: 0.06, known: 0.5}
   - id: base:anaphylaxis
     name: Allergische Reaktion
     weight: 2

@@ -33,6 +33,8 @@ export type {
   ErrorCode,
   Outcome,
   RadioMessage,
+  Agency,
+  SupportReason,
   Question,
   CallSource,
 } from '@ls112/sim';

@@ -45,6 +45,8 @@ import {
   onDestinationTimeout,
   onHandoverDone,
   onSceneDone,
+  onSupportReady,
+  onSupportSelfRequest,
   onTurnoutDone,
   releaseCommand,
   suggestHospitals,
@@ -79,6 +81,7 @@ import { onMciOnSite, onMciTriage, setMciOption } from './systems/mci';
 import { careerAfterShift, initialCareer, requestVehicle } from './systems/career';
 import { scenarioCall } from './systems/calls';
 import { initialPersons } from './systems/persons';
+import { notifyAgency } from './systems/support';
 import { generateWorld } from './world/generator';
 import type { World } from './world/types';
 
@@ -406,12 +409,16 @@ export class Simulation {
         return grantBreak(ctx, command.vehicleId);
       case 'vehicle/resume':
         return resumeFromBreak(ctx, command.vehicleId);
-      case 'incident/police': {
+      case 'incident/police':
+      case 'incident/notify': {
         const incident = this.state.incidents.find((i) => i.id === command.incidentId);
         if (!incident) return 'unknownIncident';
         if (incident.status === 'closed') return 'incidentClosed';
-        incident.policeRequested = true;
-        return undefined;
+        return notifyAgency(
+          ctx,
+          incident,
+          command.type === 'incident/police' ? 'police' : command.agency,
+        );
       }
       case 'planning/request': {
         const result = requestVehicle(ctx, command.stationId, command.kind);
@@ -443,6 +450,14 @@ export class Simulation {
     }
     if (p.kind === 'fire/escalate') {
       onFireEscalate(ctx, p.callId);
+      return;
+    }
+    if (p.kind === 'support/ready') {
+      onSupportReady(ctx, p.incidentId);
+      return;
+    }
+    if (p.kind === 'support/self') {
+      onSupportSelfRequest(ctx, p.incidentId, p.agency);
       return;
     }
     if (p.kind === 'fire/done') {

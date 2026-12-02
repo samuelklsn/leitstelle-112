@@ -231,6 +231,17 @@ export const Keyword = z.object({
 
 export const Tracer = z.enum(['none', 'acs', 'stroke', 'trauma', 'cardiac_arrest']);
 
+/**
+ * Begleitumstände, für die Feuerwehr oder Polizei gebraucht werden (ADR-0021). Beide sind im Spiel
+ * nicht disponierbar: Der Disponent verständigt sie, sie kommen über die Nachbarleitstelle.
+ * - `door`: verschlossene Wohnung, Feuerwehr öffnet – erst dann kommt die Besatzung zum Patienten.
+ * - `trapped`: eingeklemmte Person – transportfähig erst nach der technischen Rettung.
+ * - `carry`: Tragehilfe (schwerer Patient, enges Treppenhaus) – verzögert den Abtransport.
+ * - `violence`: Gewalt oder Bedrohung – die Besatzung wartet auf die Polizei.
+ */
+export const SupportReason = z.enum(['door', 'trapped', 'carry', 'violence']);
+export type SupportReason = z.infer<typeof SupportReason>;
+
 export const Diagnosis = z.object({
   id: Id,
   name: z.string(),
@@ -258,6 +269,13 @@ export const Diagnosis = z.object({
   onlyAsCasualty: z.boolean().default(false),
   /** Wahrscheinlichkeit einer Infektion, nach der das Fahrzeug desinfiziert werden muss. */
   infectious: Probability.default(0),
+  /**
+   * Begleitumstände (ADR-0021): Wahrscheinlichkeit, dass sie vorliegen, und dass der Anrufer sie
+   * erwähnt (`known`). Unerwähnte zeigen sich erst vor Ort.
+   */
+  support: z
+    .array(z.object({ reason: SupportReason, chance: Probability, known: Probability }))
+    .default([]),
 });
 
 /**
@@ -668,6 +686,29 @@ export const Settings = z.object({
       frequentDiagnoses: [],
       dangerDiagnoses: [],
       policeWaitMinutes: [5, 10],
+    }),
+  /**
+   * Feuerwehr und Polizei als Hintergrund (ADR-0021): Zeit bis zum Eintreffen nach der
+   * Verständigung, Arbeitszeit je Begleitumstand und wann die Besatzung selbst nachfordert.
+   */
+  support: z
+    .object({
+      fireArriveMinutes: Range,
+      policeArriveMinutes: Range,
+      workMinutes: z.object({
+        door: Range,
+        trapped: Range,
+        carry: Range,
+        violence: Range,
+      }),
+      /** So lange wartet eine Besatzung auf die Verständigung, bevor sie selbst anfordert. */
+      selfRequestMinutes: z.number().positive(),
+    })
+    .default({
+      fireArriveMinutes: [6, 12],
+      policeArriveMinutes: [5, 15],
+      workMinutes: { door: [3, 8], trapped: [15, 35], carry: [8, 15], violence: [2, 5] },
+      selfRequestMinutes: 6,
     }),
   /** Großlagen (ADR-0017): Häufigkeit und Zeiten an der Einsatzstelle. */
   mci: z

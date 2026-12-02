@@ -13,6 +13,8 @@ import {
   type CallerReport,
   type Question,
   type RejectReason,
+  type SupportReason,
+  type SupportTruth,
   type Truth,
 } from '../types';
 
@@ -206,7 +208,15 @@ export function pickAddress(ctx: Ctx, outdoor: boolean): number {
 
 type PatientPart = Pick<
   Truth,
-  'diagnosisId' | 'age' | 'sex' | 'naca' | 'needsDoctor' | 'transport' | 'onSceneMs' | 'infectious'
+  | 'diagnosisId'
+  | 'age'
+  | 'sex'
+  | 'naca'
+  | 'needsDoctor'
+  | 'transport'
+  | 'onSceneMs'
+  | 'infectious'
+  | 'support'
 >;
 
 /** Patient nach Krankheitsbild – für Rettungsdienst-Notrufe und Verletzte bei Feuerwehrlagen. */
@@ -225,7 +235,28 @@ export function patientFrom(ctx: Ctx, diagnosisId: string): PatientPart {
     transport: rng.chance(d.transport),
     onSceneMs: rangeInt(rng, d.onSceneMinutes) * MS_PER_MINUTE,
     infectious: rng.chance(d.infectious),
+    ...supportFrom(ctx, d.support),
   };
+}
+
+/** Begleitumstände der Lage (ADR-0021) – nur mit Zufallszügen, wenn das Krankheitsbild welche hat. */
+function supportFrom(
+  ctx: Ctx,
+  specs: readonly { reason: SupportReason; chance: number; known: number }[],
+): Pick<Truth, 'support'> {
+  if (specs.length === 0) return {};
+  const rng = ctx.rng.patients;
+  const work = ctx.content.bundle.settings.support.workMinutes;
+  const support: SupportTruth[] = [];
+  for (const s of specs) {
+    if (!rng.chance(s.chance)) continue;
+    support.push({
+      reason: s.reason,
+      workMs: rangeInt(rng, work[s.reason]) * MS_PER_MINUTE,
+      known: rng.chance(s.known),
+    });
+  }
+  return support.length > 0 ? { support } : {};
 }
 
 /** Brand- oder Hilfeleistungslage, ggf. mit verletzter Person. */
@@ -395,6 +426,9 @@ function createReport(ctx: Ctx, truth: Truth, kind: CallKind, source: CallSource
     conscious,
     breathing,
     ...(truth.danger && rng.chance(0.6) ? { aggressive: true } : {}),
+    ...(truth.support?.some((x) => x.known)
+      ? { hints: truth.support.filter((x) => x.known).map((x) => x.reason) }
+      : {}),
   };
 }
 
@@ -517,4 +551,6 @@ export const ERROR_PENALTY = {
   unsuitableTransport: 15,
   mciOverload: 15,
   policeNotRequested: 10,
+  supportNotNotified: 10,
+  supportNotNeeded: 5,
 } as const;

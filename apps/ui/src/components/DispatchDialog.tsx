@@ -82,6 +82,34 @@ export function DispatchDialog({ incidentId }: { incidentId: string }) {
             <span className={css.label}>{t('incidents.location')}</span>
             <div>{L.addressLabel(incident.addressId)}</div>
             <div className={css.hint}>{t(`report.${incident.report.reportKey}`)}</div>
+            {(incident.report.hints ?? []).map((h) => (
+              <div key={h} className={css.bad}>
+                ⚠ {t(`support.hint.${h}`)}
+              </div>
+            ))}
+          </div>
+          <div className={css.section}>
+            <span className={css.label}>{t('support.title')}</span>
+            <div className={css.supportRow}>
+              {(['fire', 'police'] as const).map((agency) => {
+                const done = incident.notified.includes(agency);
+                return (
+                  <button
+                    key={agency}
+                    type="button"
+                    className={done ? css.supportDone : css.supportBtn}
+                    disabled={done}
+                    onClick={() => {
+                      command({ type: 'incident/notify', incidentId, agency });
+                    }}
+                    data-testid={`notify-${agency}`}
+                  >
+                    {done ? `✓ ${t(`support.notified.${agency}`)}` : t(`support.notify.${agency}`)}
+                  </button>
+                );
+              })}
+            </div>
+            <div className={css.hint}>{t('support.explain')}</div>
           </div>
           <div className={css.section}>
             <span className={css.label}>{t('dispatch.suggestion')}</span>

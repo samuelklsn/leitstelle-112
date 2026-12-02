@@ -102,6 +102,34 @@
   background: var(--bg-panel-header);
 }
 
+/* Feuerwehr und Polizei verständigen (ADR-0021). */
+.supportRow {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.supportBtn {
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-input);
+  color: inherit;
+  cursor: pointer;
+}
+
+.supportBtn:hover {
+  border-color: var(--accent);
+}
+
+.supportDone {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: rgb(46 160 67 / 18%);
+  color: var(--ok);
+}
+
 .hint {
   margin-right: auto;
   color: var(--text-faint);
