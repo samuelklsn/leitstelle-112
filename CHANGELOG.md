@@ -6,6 +6,45 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [2.0.0] – 2026-12-02 – Rettungsdienst im Landkreis Fulda
+
+Neuausrichtung nach Rückmeldung des Product Owners (ADR-0021): ein reiner
+Rettungsdienst-Simulator in einer echten Region.
+
+### Hinzugefügt
+
+- **Landkreis Fulda als Standardregion:** Karte, Straßen, 350 Orte, rund 72.000 Adressen,
+  Kreisgrenze sowie die Standorte von 11 Rettungswachen, 5 Notarztstandorten, Luftrettung und
+  3 Kliniken aus OpenStreetMap (ODbL). Fahrzeuge und Dienstzeiten sind dokumentierte Annahmen
+  ([docs/domain/region-fulda.md](docs/domain/region-fulda.md)).
+- **Regionswahl im Startbildschirm;** der fiktive Landkreis Brakenfeld bleibt als Übungslandkreis.
+  Spielstände laden in ihrer Region.
+- **Echtes Kartenbild:** Straßen nach Klassen, Wald-, Siedlungs-, Gewerbe- und Wasserflächen,
+  Flüsse und Bäche, Kreisgrenze, Straßen- und Ortsnamen (gerendert mit der Systemschrift, ohne
+  Schriftdateien).
+- **Feuerwehr und Polizei als Funk-Hintergrund:** Eingeklemmte, verschlossene Türen, Tragehilfe und
+  Gewalt verlangen, dass der Disponent Feuerwehr oder Polizei verständigt; sonst fordert die
+  Besatzung sie nach und wartet.
+- **34 neue Krankheitsbilder,** u. a. Lungenembolie, Aortendissektion, Sepsis, Suizidversuch,
+  Arbeits-, Fahrrad- und Motorradunfälle, Stichverletzung, Ertrinken, Geburt.
+- **RD-2-Varianten:** „RD 2 K“ (Kindernotfall), „RD 2 VU“ (Verkehrsunfall) und „RD 2 H“ (Notarzt
+  per Hubschrauber vor bodengebundenem NEF).
+- **Vier Trainingsszenarien im Landkreis Fulda:** Blitzeis in der Rhön, Reanimation in Stadt und
+  Land, Sommersonntag in der Rhön, Adventsabend in Fulda.
+- **Region-Builder:** Rezepte für Wachen und Kliniken, Overpass-Abruf zur Build-Zeit, Kartenbild,
+  Einwohnerschätzung nach Adressen.
+
+### Geändert
+
+- **Keine disponierbare Feuerwehr mehr.** Die Brandlogik bleibt ruhend im Kern und getestet und
+  lässt sich per Mod wieder einschalten.
+- Wetter und Ereignisse wirken auf die neuen Krankheitsbilder (z. B. Hitze → Ertrinken, Silvester →
+  Verletzungen durch Feuerwerk).
+- Inhaltsdateien im JSON-Format werden direkt geparst; ein Regionspaket lädt in 0,3 statt 6,6 s.
+- Kopfzeile bleibt einzeilig, lange Funkrufnamen werden gekürzt.
+- Ein neues Spiel in derselben Region baut die Karte nicht neu auf; Notrufe des vorigen Spiels
+  verschwinden sofort.
+
 ## [1.2.0] – 2026-11-25 – Akustik und große Regionen
 
 ### Hinzugefügt
