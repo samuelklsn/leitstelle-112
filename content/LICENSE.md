@@ -11,8 +11,10 @@ Icons, Texte, Kartenstile und Regionspakete des Projekts **Leitstelle 112** unte
 
 Namensnennung: „Leitstelle 112 – Mitwirkende".
 
-Daten Dritter (z. B. OpenStreetMap unter ODbL) behalten ihre eigene Lizenz; sie sind in
-[`docs/LICENSES.md`](../docs/LICENSES.md) und in den Metadaten des jeweiligen Regionspakets
-ausgewiesen.
+Daten Dritter behalten ihre eigene Lizenz. Insbesondere stehen die Regionspakete in `regions/`
+(z. B. Landkreis Fulda) als aus OpenStreetMap abgeleitete Datenbanken unter der **Open Database
+License 1.0** (© OpenStreetMap-Mitwirkende, <https://www.openstreetmap.org/copyright>). Alle
+Lizenzen Dritter sind in [`docs/LICENSES.md`](../docs/LICENSES.md) und in den Metadaten des
+jeweiligen Regionspakets ausgewiesen.
 
 Der Quellcode steht unter GPL-3.0-or-later (siehe [`LICENSE`](../LICENSE)).

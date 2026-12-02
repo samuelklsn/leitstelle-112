@@ -47,11 +47,12 @@ den installierten Paketen ausgelesen (Stand v0.1.0).
 
 ## Daten
 
-| Datensatz                                       | Lizenz                   | Verwendung     | Attribution im Spiel                                  |
-| ----------------------------------------------- | ------------------------ | -------------- | ----------------------------------------------------- |
-| Fiktiver Landkreis „Brakenfeld"                 | Eigenwerk, CC BY-SA 4.0  | Vertical Slice | „Fiktiver Landkreis – Kartendaten: eigenes Werk"      |
-| Straßennamen (Gattungsnamen wie „Lindenstraße") | gemeinfrei, Allgemeingut | Generator      | –                                                     |
-| OpenStreetMap (später)                          | ODbL 1.0                 | echte Regionen | „© OpenStreetMap-Mitwirkende" dauerhaft auf der Karte |
+| Datensatz                                                 | Lizenz                         | Verwendung                      | Attribution im Spiel                                            |
+| --------------------------------------------------------- | ------------------------------ | ------------------------------- | --------------------------------------------------------------- |
+| Fiktiver Landkreis „Brakenfeld"                           | Eigenwerk, CC BY-SA 4.0        | Vertical Slice                  | „Fiktiver Landkreis – Kartendaten: eigenes Werk"                |
+| Straßennamen (Gattungsnamen wie „Lindenstraße")           | gemeinfrei, Allgemeingut       | Generator                       | –                                                               |
+| OpenStreetMap – Landkreis Fulda (`content/regions/fulda`) | ODbL 1.0                       | mitgelieferte Region (ADR-0021) | „© OpenStreetMap-Mitwirkende, ODbL 1.0" dauerhaft auf der Karte |
+| Einwohnerzahl Landkreis Fulda (gerundet, Statistik)       | amtliche Statistik, Einzelwert | Verteilung der Einwohner        | –                                                               |
 
 ## Grafiken, Icons, Sounds, Schriften
 
@@ -61,10 +62,18 @@ den installierten Paketen ausgelesen (Stand v0.1.0).
 | Schriften                            | Windows-Systemschriften (Segoe UI, Cascadia Mono) – nicht mitgeliefert | –            |
 | Screenshots in `docs/images`         | Eigenwerk (erzeugt aus dem Spiel)                                      | CC BY-SA 4.0 |
 
-## Daten aus OpenStreetMap (nur Region-Builder)
+## Daten aus OpenStreetMap
 
-Das Spiel bringt keine OpenStreetMap-Daten mit. Wer mit dem Region-Builder eine eigene Region aus
-einem OSM-Auszug erzeugt, verarbeitet Daten unter der
+Seit Version 2.0 bringt das Spiel ein Regionspaket aus OpenStreetMap mit: den Landkreis Fulda in
+`content/regions/fulda` (ADR-0021). Es ist eine abgeleitete Datenbank unter der
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/) – © OpenStreetMap-Mitwirkende;
+der Datenstand steht in der Namensnennung des Pakets und wird auf der Karte angezeigt. Wer das Paket
+weitergibt oder verändert, gibt es unter der ODbL weiter; das Rezept (`tools/region-builder/regions`)
+und der Builder machen die Ableitung nachvollziehbar. Wachen- und Klinikstandorte stammen aus OSM;
+Fahrzeuge, Dienstzeiten und Fachabteilungen sind eigene Annahmen (`docs/domain/region-fulda.md`).
+Betreiber- und Markennamen werden nicht übernommen.
+
+Wer mit dem Region-Builder eine eigene Region aus einem OSM-Auszug erzeugt, verarbeitet Daten unter der
 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/) – © OpenStreetMap-Mitwirkende.
 Das erzeugte Regionspaket trägt die Namensnennung; die Karte zeigt sie an. Für die Umwandlung von
 PBF nach XML wird das externe Werkzeug [Osmium](https://osmcode.org/osmium-tool/) (Boost Software

@@ -7,3 +7,5 @@
 *.mbtiles binary
 *.pmtiles binary
 *.db binary
+# Erzeugte Regionspakete (ADR-0021): nicht zeilenweise vergleichen, in Statistiken ausblenden.
+content/regions/**/*.json -diff linguist-generated
