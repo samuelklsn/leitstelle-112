@@ -283,7 +283,7 @@ diagnoses:
     ageRange: [17, 70]
     naca: [3, 6]
     tracer: trauma
-    keyword: base:rd2
+    keyword: base:rd2-vu
     doctorNeeded: 0.6
     transport: 1
     department: unfallchirurgie
@@ -383,7 +383,7 @@ diagnoses:
     weight: 1.2
     ageRange: [1, 6]
     naca: [3, 4]
-    keyword: base:rd2
+    keyword: base:rd2-kind
     doctorNeeded: 0.45
     transport: 0.9
     department: paediatrie

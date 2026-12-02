@@ -1,0 +1,73 @@
+# Trainingsszenarien für den Landkreis Fulda (ADR-0019, ADR-0021). Von Hand geschrieben – der
+# Region-Builder erzeugt nur die JSON-Dateien dieses Ordners. Lagen und Personen sind erfunden.
+scenarios:
+  - id: fulda:szenario-rhoen-glatteis
+    name: Blitzeis in der Rhön
+    description: >-
+      Kurz vor dem Berufsverkehr friert der Regen auf den Höhen der Rhön. Stürze und Unfälle
+      häufen sich, die Fahrzeiten über die Berge verlängern sich deutlich – und der Hubschrauber
+      steht im Morgengrauen noch nicht zur Verfügung.
+    startHour: 6
+    month: 1
+    weather: base:glaette
+    callRateFactor: 1
+    durationHours: 2
+    calls:
+      - {atMinutes: 1, diagnosis: base:fall, town: fulda:hilders}
+      - {atMinutes: 5, diagnosis: base:traffic-injury}
+      - {atMinutes: 11, diagnosis: base:fall, town: fulda:poppenhausen}
+      - {atMinutes: 16, diagnosis: base:traffic-injury}
+      - {atMinutes: 24, diagnosis: base:head-injury, town: fulda:fulda}
+      - {atMinutes: 40, mci: base:mci-pileup}
+    goals: {hilfsfristQuota: 0.7, maxErrors: 4}
+  - id: fulda:szenario-reanimation
+    name: Reanimation in Stadt und Land
+    description: >-
+      Ruhiger Nachmittag – bis kurz nacheinander ein Herz-Kreislauf-Stillstand in der Fuldaer
+      Innenstadt und einer in der hohen Rhön gemeldet werden. Notarzt, Hubschrauber und die
+      nächsten RTW müssen klug verteilt werden.
+    startHour: 14
+    month: 5
+    callRateFactor: 0.4
+    durationHours: 1
+    calls:
+      - {atMinutes: 1, diagnosis: base:cardiac-arrest, town: fulda:fulda}
+      - {atMinutes: 3, diagnosis: base:cardiac-arrest, town: fulda:tann}
+      - {atMinutes: 14, diagnosis: base:acs, town: fulda:huenfeld}
+    goals: {hilfsfristQuota: 0.9, maxErrors: 1}
+  - id: fulda:szenario-motorradsonntag
+    name: Sommersonntag in der Rhön
+    description: >-
+      Bestes Wetter, volle Ausflugsstraßen: Motorradfahrer, Radler und Wanderer sind unterwegs, in
+      den Orten setzt die Hitze älteren Menschen zu. Lange Wege, wenige Fahrzeuge auf dem Land.
+    startHour: 11
+    month: 7
+    weather: base:hitze
+    callRateFactor: 1.1
+    durationHours: 3
+    calls:
+      - {atMinutes: 4, diagnosis: base:motorbike-accident, town: fulda:poppenhausen}
+      - {atMinutes: 12, diagnosis: base:bike-accident, town: fulda:hilders}
+      - {atMinutes: 20, diagnosis: base:exsiccosis, town: fulda:fulda}
+      - {atMinutes: 35, diagnosis: base:motorbike-accident}
+      - {atMinutes: 50, diagnosis: base:sports-injury, town: fulda:tann}
+      - {atMinutes: 70, diagnosis: base:exsiccosis, town: fulda:neuhof}
+    goals: {hilfsfristQuota: 0.75, maxErrors: 4}
+  - id: fulda:szenario-weihnachtsmarkt
+    name: Adventsabend in Fulda
+    description: >-
+      Weihnachtsmarkt in der Innenstadt, Glühwein und Gedränge, dazu Glätte auf den Landstraßen.
+      Viele kleine Einsätze in der Stadt – und draußen auf dem Land muss trotzdem jemand ankommen.
+    startHour: 18
+    month: 12
+    weather: base:schnee
+    callRateFactor: 1.2
+    durationHours: 3
+    events: [base:weihnachtsmarkt]
+    calls:
+      - {atMinutes: 3, diagnosis: base:intoxication, town: fulda:fulda}
+      - {atMinutes: 10, diagnosis: base:fall, town: fulda:fulda}
+      - {atMinutes: 18, diagnosis: base:assault, town: fulda:fulda}
+      - {atMinutes: 30, diagnosis: base:traffic-injury}
+      - {atMinutes: 45, diagnosis: base:syncope, town: fulda:fulda}
+    goals: {hilfsfristQuota: 0.8, maxErrors: 5}

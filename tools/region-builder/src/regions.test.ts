@@ -27,6 +27,8 @@ describe.each(regions)('Region %s', (id) => {
     }
     expect(bundle.region.attribution).toMatch(/OpenStreetMap/);
     expect(bundle.region.prebuilt?.addresses.length).toBeGreaterThan(10_000);
+    // Szenarien der Basis gehören zum Übungslandkreis; jede Region bringt eigene mit.
+    expect(bundle.scenarios.every((s) => s.id.startsWith(`${id}:`))).toBe(true);
   });
 
   it('spielt eine Stunde mit Einsätzen und zeigt das echte Kartenbild', () => {

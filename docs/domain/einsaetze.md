@@ -14,6 +14,15 @@ deshalb ein **eigenes, bewusst schlankes Schema** und übernehmen keinen realen 
 | RD 1      | Notfall ohne erkennbare Notarzt-Indikation           | 1 RTW         |
 | RD 2      | Notfall mit Notarzt-Indikation                       | 1 RTW + 1 NEF |
 | RD 3      | Reanimation                                          | 2 RTW + 1 NEF |
+| RD 2 K    | Kindernotfall mit Notarzt-Indikation                 | 1 RTW + 1 NEF |
+| RD 2 VU   | Verkehrsunfall mit Notarzt-Indikation                | 1 RTW + 1 NEF |
+| RD 2 H    | Notarzt-Indikation, abgelegen oder weite Fachklinik  | 1 RTW + 1 RTH |
+
+Die RD-2-Varianten haben dieselbe Notarzt-Indikation; sie unterscheiden sich in der Reihenfolge
+der Kräfte (RD 2 H: Hubschrauber vor bodengebundenem Notarzt, ersatzweise NEF) und in den
+Hinweisen (RD 2 VU: Feuerwehr bei Eingeklemmten, Polizei bei Gefahr – ADR-0021). Bewertet wird
+wie bisher nur, ob die Notarzt-Indikation erkannt wurde; welche Variante passt, ist eine fachliche
+Entscheidung des Disponenten. Annahme: Ein reales Stichwortverzeichnis wird nicht nachgebildet.
 
 ## Vom Notruf zur wahren Lage
 

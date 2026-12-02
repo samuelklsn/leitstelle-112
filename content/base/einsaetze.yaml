@@ -30,6 +30,32 @@ keywords:
     priority: 3
     emergency: false
     aao: [{type: base:rtw, count: 1}]
+  # Fachliche Varianten von RD 2 (ADR-0021): gleiche Notarzt-Indikation, andere Kräfte oder Hinweise.
+  - id: base:rd2-kind
+    code: RD 2 K
+    name: Kindernotfall mit Notarzt
+    description: Lebensbedrohlicher Notfall bei einem Kind – Notarzt, Zielklinik mit Kinderklinik
+    priority: 1
+    emergency: true
+    aao: [{type: base:rtw, count: 1}, {type: base:nef, count: 1, alternatives: [base:rth]}]
+  - id: base:rd2-vu
+    code: RD 2 VU
+    name: Verkehrsunfall mit Verletzten
+    description: >-
+      Verkehrsunfall mit Notarzt-Indikation; bei Eingeklemmten zusätzlich Feuerwehr, bei
+      Gefahr an der Unfallstelle Polizei verständigen
+    priority: 1
+    emergency: true
+    aao: [{type: base:rtw, count: 1}, {type: base:nef, count: 1, alternatives: [base:rth]}]
+  - id: base:rd2-rth
+    code: RD 2 H
+    name: Notfall mit Rettungshubschrauber
+    description: >-
+      Notarzt-Indikation an einem abgelegenen Einsatzort oder mit weitem Weg in die Fachklinik –
+      Hubschrauber vor bodengebundenem Notarzt
+    priority: 1
+    emergency: true
+    aao: [{type: base:rtw, count: 1}, {type: base:rth, count: 1, alternatives: [base:nef]}]
 
 diagnoses:
   - id: base:acs
