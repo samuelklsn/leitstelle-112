@@ -81,6 +81,26 @@ export const PrebuiltWorld = z.object({
   roadSections: z.array(z.tuple([Int, Id, Id, Int])).default([]),
 });
 
+/** Koordinaten als flache Liste [x0, y0, x1, y1, …] in Metern – kompakt und schnell geprüft. */
+const FlatLine = z.array(z.number());
+
+/**
+ * Kartenbild einer echten Region (ADR-0021): unvereinfachte Straßen, Flächen, Gewässer und die
+ * Kreisgrenze – nur zum Zeichnen, das Routing nutzt `prebuilt`.
+ */
+export const RegionDisplay = z.object({
+  /** Straßen [Klasse 0–6, Name, Linie]. */
+  roads: z.array(z.tuple([z.number().int().min(0).max(6), z.string(), FlatLine])),
+  /** Flächen [Art, Ringe] – der erste Ring ist der äußere. */
+  areas: z.array(
+    z.tuple([z.enum(['forest', 'residential', 'industrial', 'water']), z.array(FlatLine)]),
+  ),
+  /** Fließgewässer [Art, Name, Linie]. */
+  waterways: z.array(z.tuple([z.enum(['river', 'stream', 'canal']), z.string(), FlatLine])),
+  /** Grenze des Bereichs als Ringe. */
+  boundary: z.array(FlatLine).default([]),
+});
+
 export const RegionConfig = z.object({
   id: Id,
   name: z.string(),
@@ -107,6 +127,8 @@ export const RegionConfig = z.object({
     .default([]),
   /** Echte Region: Straßennetz und Adressen kommen fertig aus dem Region-Builder (ADR-0020). */
   prebuilt: PrebuiltWorld.optional(),
+  /** Echte Region: detailliertes Kartenbild (ADR-0021). */
+  display: RegionDisplay.optional(),
 });
 
 // ---------------------------------------------------------------- Fahrzeuge, Wachen, Kliniken

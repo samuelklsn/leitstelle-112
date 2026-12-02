@@ -385,7 +385,9 @@ describe('Statische Weltdaten', () => {
     expect(info.addresses).toHaveLength(sim.world.addresses.length);
     expect(info.addresses.some((a) => a.kind === 'road' && a.toTownId !== undefined)).toBe(true);
     expect(info.streets.length).toBe(sim.world.streets.length);
-    expect(info.map.roads.features.length).toBe(sim.world.segments.length);
+    // Straßenstücke sind je Straße zu Linien zusammengefasst – weniger Objekte, Platz für Namen.
+    expect(info.map.roads.features.length).toBeGreaterThan(0);
+    expect(info.map.roads.features.length).toBeLessThan(sim.world.segments.length / 2);
     expect(info.keywords.map((k) => k.code)).toEqual(
       expect.arrayContaining(['RD 1', 'RD 2', 'RD 3', 'RD 0', 'MANV 1']),
     );

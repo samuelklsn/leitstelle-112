@@ -17,25 +17,66 @@ import { lookup } from '../lookup';
 import { useSim } from '../sim-store';
 import css from './MapView.module.css';
 
-/** Dunkler, eigener Kartenstil – ohne Schriften, Beschriftungen kommen als HTML-Marker. */
-function buildStyle(world: WorldInfo): StyleSpecification {
-  const road = (cls: string, color: string, w: [number, number]) => ({
-    id: `road-${cls}`,
-    type: 'line' as const,
-    source: 'roads',
-    filter: ['==', ['get', 'cls'], cls] as ['==', ['get', string], string],
-    layout: { 'line-cap': 'round' as const, 'line-join': 'round' as const },
-    paint: {
-      'line-color': color,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, w[0], 15, w[1]] as unknown as number,
-    },
+/**
+ * Dunkler, eigener Kartenstil (ADR-0021). Beschriftungen zeichnet MapLibre ohne Glyphen-Server
+ * direkt mit der Windows-Systemschrift – keine mitgelieferten Schriften, kein Netz.
+ */
+const FONT = ['Segoe UI'];
+const FONT_BOLD = ['Segoe UI Semibold'];
+
+type Expr = unknown;
+const zoom = (...stops: [number, number][]): Expr => [
+  'interpolate',
+  ['exponential', 1.6],
+  ['zoom'],
+  ...stops.flat(),
+];
+
+/** Straßenklassen von unten nach oben: [Klasse, Farbe, Randfarbe, Breite bei z10, z13, z17]. */
+const ROADS: readonly [string, string, string, number, number, number][] = [
+  ['residential', '#2c3a48', '#0f161e', 0.3, 1.2, 9],
+  ['urban_main', '#4a5d71', '#121b25', 0.6, 2.2, 12],
+  ['tertiary', '#6b6a52', '#15191d', 0.7, 2.4, 12],
+  ['secondary', '#9a8549', '#171a1c', 1, 3, 14],
+  ['link', '#b77a2c', '#1a1a1a', 0.8, 2.2, 10],
+  ['primary', '#c58a33', '#1a1a1a', 1.4, 3.6, 16],
+  ['motorway', '#e0a92a', '#1c1a14', 1.8, 4.2, 18],
+];
+
+export function buildStyle(world: WorldInfo): StyleSpecification {
+  const roadLayers = ROADS.flatMap(([cls, color, casing, a, b, c]) => {
+    const filter = ['==', ['get', 'cls'], cls];
+    return [
+      {
+        id: `road-${cls}-casing`,
+        type: 'line',
+        source: 'roads',
+        filter,
+        minzoom: cls === 'residential' ? 12 : 9,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': casing,
+          'line-width': zoom([10, a + 0.8], [13, b + 1.4], [17, c + 3]),
+        },
+      },
+      {
+        id: `road-${cls}`,
+        type: 'line',
+        source: 'roads',
+        filter,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': color, 'line-width': zoom([10, a], [13, b], [17, c]) },
+      },
+    ];
   });
   return {
     version: 8,
     sources: {
       areas: { type: 'geojson', data: world.map.areas as never },
       water: { type: 'geojson', data: world.map.water as never },
-      roads: { type: 'geojson', data: world.map.roads as never },
+      roads: { type: 'geojson', data: world.map.roads as never, tolerance: 0.6 },
+      labels: { type: 'geojson', data: world.map.labels as never },
+      boundary: { type: 'geojson', data: world.map.boundary as never },
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#0c1319' } },
@@ -44,33 +85,106 @@ function buildStyle(world: WorldInfo): StyleSpecification {
         type: 'fill',
         source: 'areas',
         filter: ['==', ['get', 'kind'], 'forest'],
-        paint: { 'fill-color': '#10241a', 'fill-opacity': 0.95 },
+        paint: { 'fill-color': '#0f2219', 'fill-opacity': 0.95 },
       },
       {
         id: 'town',
         type: 'fill',
         source: 'areas',
-        filter: ['==', ['get', 'kind'], 'town'],
-        paint: { 'fill-color': '#1a2634', 'fill-opacity': 0.95 },
+        filter: ['in', ['get', 'kind'], ['literal', ['town', 'residential']]],
+        paint: { 'fill-color': '#182330', 'fill-opacity': 0.95 },
+      },
+      {
+        id: 'industrial',
+        type: 'fill',
+        source: 'areas',
+        filter: ['==', ['get', 'kind'], 'industrial'],
+        paint: { 'fill-color': '#1c2029', 'fill-opacity': 0.95 },
+      },
+      {
+        id: 'lake',
+        type: 'fill',
+        source: 'areas',
+        filter: ['==', ['get', 'kind'], 'water'],
+        paint: { 'fill-color': '#123b5e' },
       },
       {
         id: 'river',
         type: 'line',
         source: 'water',
+        filter: ['in', ['get', 'kind'], ['literal', ['river', 'canal']]],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#1d5687', 'line-width': zoom([10, 1.5], [14, 5], [17, 16]) },
+      },
+      {
+        id: 'stream',
+        type: 'line',
+        source: 'water',
+        filter: ['==', ['get', 'kind'], 'stream'],
+        minzoom: 12,
+        paint: { 'line-color': '#1a4a72', 'line-width': zoom([12, 0.6], [17, 3]) },
+      },
+      {
+        id: 'boundary',
+        type: 'line',
+        source: 'boundary',
         paint: {
-          'line-color': '#1d5687',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 15, 14],
+          'line-color': '#7d5fb0',
+          'line-width': zoom([9, 1.2], [15, 2.5]),
+          'line-dasharray': [3, 2],
+          'line-opacity': 0.8,
         },
       },
-      road('residential', '#3d4d5e', [0.6, 4.5]),
-      road('urban_main', '#6a7d91', [1.1, 6.5]),
-      road('tertiary', '#7d7c63', [1, 5]),
-      road('secondary', '#a69458', [1.3, 6]),
-      road('primary', '#c98a32', [1.8, 7]),
-      road('link', '#c98a32', [1.2, 5]),
-      road('motorway', '#e0a92a', [2.4, 9]),
-    ],
+      ...roadLayers,
+      {
+        id: 'road-label',
+        type: 'symbol',
+        source: 'roads',
+        minzoom: 14,
+        filter: ['all', ['!=', ['get', 'name'], ''], ['!=', ['get', 'cls'], 'motorway']],
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['get', 'name'],
+          'text-font': FONT,
+          'text-size': zoom([14, 10], [17, 13]),
+          'text-max-angle': 35,
+          'symbol-spacing': 300,
+        },
+        paint: {
+          'text-color': '#c9d4de',
+          'text-halo-color': '#0c1319',
+          'text-halo-width': 1.4,
+        },
+      },
+      {
+        id: 'town-label',
+        type: 'symbol',
+        source: 'labels',
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': FONT_BOLD,
+          'text-size': ['match', ['get', 'kind'], 'kreisstadt', 16, 'stadt', 14, 12],
+          'text-transform': 'none',
+          'text-padding': 4,
+          'symbol-sort-key': ['-', 0, ['get', 'population']],
+        },
+        minzoom: 9,
+        paint: {
+          'text-color': '#e6edf3',
+          'text-halo-color': '#0c1319',
+          'text-halo-width': 1.8,
+          'text-opacity': [
+            'step',
+            ['zoom'],
+            ['case', ['>=', ['get', 'population'], 5000], 1, 0],
+            10.5,
+            ['case', ['>=', ['get', 'population'], 800], 1, 0],
+            12,
+            1,
+          ],
+        },
+      },
+    ] as StyleSpecification['layers'],
   };
 }
 
@@ -141,16 +255,6 @@ export function MapView() {
       inner.title = title;
       new Marker({ element: outer }).setLngLat(lonlat).addTo(map);
     };
-    for (const town of world.towns) {
-      const label = world.map.labels.features.find((f) => f.properties.name === town.name);
-      const big = label?.properties.kind === 'kreisstadt';
-      add(
-        L.toLonLat(town.x, town.y),
-        `${css.townLabel ?? ''} ${big ? (css.townBig ?? '') : ''}`,
-        town.name,
-        town.name,
-      );
-    }
     for (const s of world.stations) {
       const doctor = s.kind === 'notarztstandort';
       if (s.kind === 'luftrettung') {

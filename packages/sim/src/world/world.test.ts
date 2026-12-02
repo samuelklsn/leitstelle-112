@@ -87,7 +87,13 @@ describe('Weltgenerator Brakenfeld', () => {
   it('exportiert Kartendaten in Länge/Breite innerhalb der Grenzen', () => {
     const map = worldToMap(world);
     const [[w, s], [e, n]] = map.bounds;
-    expect(map.roads.features.length).toBe(world.segments.length);
+    // Je Straße zusammenhängende Linien; jedes Straßenstück steckt in genau einer Linie.
+    const pieces = map.roads.features.reduce(
+      (n, f) => n + (f.geometry.type === 'LineString' ? f.geometry.coordinates.length - 1 : 0),
+      0,
+    );
+    expect(pieces).toBe(world.segments.length);
+    expect(map.roads.features.length).toBeLessThan(world.segments.length / 2);
     for (const f of map.roads.features.slice(0, 200)) {
       if (f.geometry.type !== 'LineString') continue;
       for (const [lon, lat] of f.geometry.coordinates) {
