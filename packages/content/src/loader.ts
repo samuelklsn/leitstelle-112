@@ -132,7 +132,8 @@ function parseLayer(layer: ContentLayer, problems: ContentProblem[]): ParsedLaye
     const name = layer.id === 'base' ? file.path : `${layer.id}/${file.path}`;
     let raw: unknown;
     try {
-      raw = parse(file.text);
+      // JSON direkt parsen: Regionspakete sind mehrere MB groß, der YAML-Parser wäre zu langsam.
+      raw = file.path.toLowerCase().endsWith('.json') ? (JSON.parse(file.text) as unknown) : parse(file.text);
     } catch (error) {
       problems.push({ file: name, path: '', message: `Syntaxfehler: ${String(error)}` });
       continue;

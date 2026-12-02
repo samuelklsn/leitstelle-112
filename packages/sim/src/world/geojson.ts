@@ -79,7 +79,7 @@ export function streetLines(
       const nodes = [start];
       let cur = start;
       let seg: number | undefined = first;
-      let roadClass = world.segments[first]?.roadClass ?? 0;
+      let roadClass: number = world.segments[first]?.roadClass ?? 0;
       while (seg !== undefined && !used.has(seg)) {
         used.add(seg);
         const s = world.segments[seg];

@@ -1,0 +1,218 @@
+# Rezept für den Rettungsdienstbereich Landkreis Fulda (ADR-0021).
+#
+# Standorte der Rettungswachen, des Notarztes, der Luftrettung und der Kliniken stammen aus
+# OpenStreetMap (Stand siehe region.json, Koordinaten als [Breite, Länge]). Betreiber- und
+# Markennamen werden nicht übernommen. Fahrzeuge, Dienstzeiten, Fachabteilungen und
+# Aufnahmeplätze sind ANNAHMEN für ein glaubwürdiges Spiel – sie bilden keinen echten
+# Bedarfsplan ab. Herleitung: docs/domain/region-fulda.md.
+id: fulda
+name: Landkreis Fulda
+osmName: Landkreis Fulda
+center: Leitstelle Fulda
+# Einwohner des Landkreises, gerundet (Hessisches Statistisches Landesamt, Stand 2023: rund
+# 225.000). Orte ohne Einwohnerangabe in OSM erhalten ihren Anteil nach der Zahl ihrer Adressen.
+population: 225000
+description: >-
+  Echter Landkreis aus OpenStreetMap: Stadt Fulda, Rhön und Vogelsberg-Rand mit 11 Rettungswachen,
+  5 Notarztstandorten, Rettungshubschrauber und 3 Kliniken.
+
+# Hessen: 10 Minuten ab Alarmierung in 90 % der Notfälle (Preset base:hf-he).
+settingsOverride:
+  hilfsfrist:
+    label: Hessen – 10 Minuten in 90 %
+    minutes: 10
+    targetQuota: 0.9
+    source: >-
+      Rettungsdienstplan des Landes Hessen: 10 Minuten, in 90 % der Notfälle einzuhalten (laut
+      Berichterstattung des Deutschen Ärzteblatts). Messung im Spiel ab Eingang des Notrufs.
+
+stations:
+  - name: Rettungswache Fulda-Klinikum
+    kind: rettungswache
+    number: 1
+    town: Fulda
+    at: [50.5461, 9.7052]
+    vehicles:
+      - { type: rtw, count: 2 }
+      - { type: rtw, service: { from: 7, to: 19 } }
+      - { type: ktw, service: { from: 7, to: 19 } }
+      - { type: ktw, service: { from: 8, to: 16, weekdaysOnly: true } }
+      - { type: itw, service: { from: 8, to: 20 } }
+  - name: Notarztstandort Klinikum Fulda
+    kind: notarztstandort
+    number: 1
+    town: Fulda
+    at: [50.5467, 9.7049]
+    vehicles:
+      - { type: nef, count: 2 }
+  - name: Luftrettungsstation Fulda
+    kind: luftrettung
+    number: 1
+    town: Fulda
+    at: [50.5461, 9.7051]
+    vehicles:
+      - { type: rth, callsign: Christoph 28, service: { daylight: true } }
+  - name: Rettungswache Fulda-West
+    kind: rettungswache
+    number: 2
+    town: Fulda
+    at: [50.5449, 9.6647]
+    vehicles:
+      - { type: rtw, count: 2 }
+      - { type: ktw, service: { from: 7, to: 19 } }
+  - name: Rettungswache Petersberg
+    kind: rettungswache
+    number: 3
+    town: Petersberg
+    at: [50.5562, 9.7252]
+    vehicles:
+      - { type: rtw }
+      - { type: rtw, service: { from: 8, to: 20 } }
+  - name: Rettungswache Hünfeld
+    kind: rettungswache
+    number: 4
+    town: Hünfeld
+    at: [50.6854, 9.7575]
+    vehicles:
+      - { type: rtw, count: 2 }
+      - { type: ktw, service: { from: 8, to: 16, weekdaysOnly: true } }
+  - name: Notarztstandort Hünfeld
+    kind: notarztstandort
+    number: 4
+    town: Hünfeld
+    at: [50.6629, 9.7677]
+    vehicles:
+      - { type: nef }
+  - name: Rettungswache Leibolz
+    kind: rettungswache
+    number: 5
+    town: Eiterfeld
+    at: [50.7536, 9.8224]
+    vehicles:
+      - { type: rtw }
+  - name: Rettungswache Hofbieber
+    kind: rettungswache
+    number: 6
+    town: Hofbieber
+    at: [50.5909, 9.8368]
+    vehicles:
+      - { type: rtw }
+  - name: Rettungswache Hilders-Dietges
+    kind: rettungswache
+    number: 7
+    town: Hilders
+    at: [50.5307, 9.9303]
+    vehicles:
+      - { type: rtw }
+  - name: Rettungswache Tann-Lahrbach
+    kind: rettungswache
+    number: 8
+    town: Tann
+    at: [50.6212, 10.0071]
+    vehicles:
+      - { type: rtw }
+  - name: Rettungswache Gersfeld
+    kind: rettungswache
+    number: 9
+    town: Gersfeld
+    at: [50.4480, 9.9203]
+    vehicles:
+      - { type: rtw }
+  - name: Notarztstandort Gersfeld
+    kind: notarztstandort
+    number: 9
+    town: Gersfeld
+    at: [50.4482, 9.9206]
+    vehicles:
+      - { type: nef }
+  - name: Rettungswache Eichenzell-Lütter
+    kind: rettungswache
+    number: 10
+    town: Eichenzell
+    at: [50.4773, 9.7512]
+    vehicles:
+      - { type: rtw }
+  - name: Rettungswache Neuhof
+    kind: rettungswache
+    number: 11
+    town: Neuhof
+    at: [50.4449, 9.6257]
+    vehicles:
+      - { type: rtw }
+  - name: Notarztstandort Neuhof
+    kind: notarztstandort
+    number: 11
+    town: Neuhof
+    at: [50.4451, 9.6260]
+    vehicles:
+      - { type: nef }
+  # Großlagen (ADR-0017): Einsatzleitung in Rufbereitschaft und Schnelleinsatzgruppe.
+  - name: Einsatzleitung Rettungsdienst (Rufbereitschaft)
+    kind: notarztstandort
+    number: 1
+    town: Fulda
+    at: [50.5470, 9.7045]
+    reserve: true
+    turnout: { day: [300, 480], night: [420, 660] }
+    vehicles:
+      - { type: lna, number: 1 }
+      - { type: orgl, number: 1 }
+  - name: SEG Sanität Fulda
+    kind: rettungswache
+    number: 1
+    town: Fulda
+    at: [50.5452, 9.6650]
+    reserve: true
+    turnout: { day: [600, 900], night: [780, 1200] }
+    callsignPrefix: Sanität
+    vehicles:
+      - { type: rtw, count: 2, number: 11 }
+      - { type: ktw, count: 2, number: 11 }
+      - { type: gwsan }
+
+hospitals:
+  - name: Klinikum Fulda
+    short: Klinikum Fulda
+    level: maximalversorgung
+    at: [50.5468, 9.7061]
+    departments:
+      [
+        innere,
+        chirurgie,
+        unfallchirurgie,
+        neurologie,
+        stroke,
+        herzkatheter,
+        paediatrie,
+        gynaekologie,
+        psychiatrie,
+        intensiv,
+        geriatrie,
+      ]
+    beds:
+      {
+        innere: 10,
+        chirurgie: 6,
+        unfallchirurgie: 6,
+        neurologie: 4,
+        stroke: 4,
+        herzkatheter: 3,
+        paediatrie: 4,
+        gynaekologie: 4,
+        psychiatrie: 3,
+        intensiv: 4,
+        geriatrie: 3,
+      }
+  - name: Herz-Jesu-Krankenhaus Fulda
+    short: Herz-Jesu Fulda
+    level: regelversorgung
+    at: [50.5634, 9.6733]
+    departments: [innere, chirurgie, unfallchirurgie, gynaekologie, geriatrie, intensiv]
+    beds:
+      { innere: 6, chirurgie: 4, unfallchirurgie: 4, gynaekologie: 3, geriatrie: 3, intensiv: 2 }
+  - name: St. Elisabeth Klinik Hünfeld
+    short: Kl. Hünfeld
+    level: grundversorgung
+    at: [50.6628, 9.7666]
+    departments: [innere, chirurgie, unfallchirurgie, geriatrie]
+    beds: { innere: 4, chirurgie: 3, unfallchirurgie: 3, geriatrie: 2 }
